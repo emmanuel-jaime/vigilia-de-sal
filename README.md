@@ -4,9 +4,9 @@ RPG de fantasía oscura por turnos, con personajes ilustrados en 2D. Diez guardi
 
 **[Jugar en el navegador](https://emmanuel-jaime.github.io/vigilia-de-sal/)**
 
-También podés descargar index.html y abrirlo sin conexión. Elegí una clase, arrastrá sobre la escena para rotar la cámara y usá los botones o las teclas 1 a 4. Leé la intención rival antes de actuar. Si caés, el viaje empieza de nuevo. La partida se guarda sola en el navegador; para empezar otra, usá «Abandonar partida» dentro de «Cómo jugar».
+También podés descargar index.html y abrirlo sin conexión. Elegí una clase y usá los botones o las teclas 1 a 4. Leé la intención rival antes de actuar. Si caés, el viaje empieza de nuevo. La partida se guarda sola en el navegador; para empezar otra, usá «Abandonar partida» dentro de «Cómo jugar».
 
-Los personajes son dibujos vectoriales a tinta hechos por código, sobre un escenario en perspectiva. No requiere dependencias externas para jugar.
+Los personajes, emblemas y escenarios son dibujos hechos por código. `tinta()` les da el acabado: pocos tonos planos, borde tembloroso y sombras que se funden con el fondo negro. No requiere dependencias externas para jugar.
 
 Se puede jugar entero con teclado y lector de pantalla. Si el sistema tiene activada la opción de reducir movimiento, la escena queda quieta.
 

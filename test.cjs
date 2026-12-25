@@ -50,7 +50,12 @@ test('Figuras · hay una por clase y por guardián, distintas y con pose de ataq
   assert.equal(log.filter(x=>x.startsWith('save')).length,log.filter(x=>x.startsWith('restore')).length,name+': save sin restore')
   seen.add(log.join())
  }
- assert.equal(seen.size,30)
+ for(let name of ['corte','guardia','frasco',...classes.flatMap((_,i)=>['ult'+i,'ult'+i+'fondo']),'piedras','ojiva','eclipse']){
+  let {log,ctx}=recorder();figure(name,ctx,0,'#89aabd')
+  assert(log.length>3,name+': dibujo vacío');seen.add(log.join())
+ }
+ // Los cinco fondos de retrato son el mismo dibujo en otro color
+ assert.equal(seen.size,42)
 })
 
 // Acciones comunes
