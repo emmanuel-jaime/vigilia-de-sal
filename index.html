@@ -60,13 +60,14 @@ h2{font-size:24px;margin:8px 0}p{margin:8px 0;color:#d8cfbe}
 .nw{white-space:nowrap}#gear>span{display:flex;align-items:center;gap:5px}#info button span,#guide button span{text-align:center}
 @media(max-width:720px) and (orientation:portrait){#field.lugar.tienda{height:clamp(236px,36svh,400px)}}
 @media(max-height:700px) and (orientation:portrait){#field.pelea{height:clamp(258px,44svh,520px)}#gear .mini{width:28px;height:28px}footer{margin-top:5px}}
-@media(max-height:650px) and (orientation:portrait){#field.pelea,#field.clase{height:clamp(244px,38svh,300px)}#log{min-height:0}}
+@media(max-height:650px) and (orientation:portrait){#field.pelea{height:clamp(244px,38svh,300px)}#log{min-height:0}}
 .mini{display:inline-block;width:1.45em;height:1.45em;vertical-align:-.36em;background:#000 center/cover;border:1px solid #efe6d3aa;border-radius:4px}
 #gear{display:flex;align-items:center;gap:5px;border:0;padding:2px;background:none;font-size:14px}#gear .mini{width:32px;height:32px;border:2px solid var(--bone);border-radius:6px}#gear .vacio{border:2px dashed #8d8577}#gear b{margin-right:6px;font-weight:400}#gear:hover:not([aria-disabled=true]){background:none}#gear:hover .mini{border-color:#ffd27f}
 #acts.opts button{flex-direction:row;gap:9px;justify-content:flex-start;text-align:left}#acts.opts .ico{width:46px;border-width:2px;border-radius:7px}#acts.opts button:not([data-icon]){justify-content:center;text-align:center}
 .item{display:flex;align-items:center;gap:12px;text-align:left;margin:8px 0;font-weight:700}.item .ico{width:58px;border-width:3px}.item .vacio{border-style:dashed;border-color:#8d8577}.item span{flex:1}.item em{display:block;font-size:12px;font-weight:400;color:#b9ae98}
 #info,#guide{max-height:94vh;max-height:94svh;overflow:auto}#info button,#guide button{justify-content:center}.llevabas .mini{width:44px;height:44px;margin:0 3px;border:2px solid var(--bone);border-radius:7px}
 @media(max-width:720px) and (max-height:700px) and (orientation:portrait){#field.clase,#field.lugar{height:272px}}
+@media(max-height:650px) and (orientation:portrait){#field.clase{height:248px}}
 @media(max-width:350px){#acts.opts button{gap:6px;font-size:12px}#acts.opts sub{font-size:11px}#acts.opts .ico{width:34px}strong{font-size:14px}#intent{font-size:13px}#acts.pick button,#acts.kit button{font-size:11px;letter-spacing:-.5px}#acts.pick sub,#acts.kit sub{font-size:11px;letter-spacing:-.5px}.node{width:70px;font-size:11px}}
 /* Pantalla ancha: escena a la izquierda, controles a la derecha */
 @media(min-width:721px),(orientation:landscape) and (min-width:480px) and (max-height:500px){
@@ -91,7 +92,6 @@ dialog{width:min(600px,94vw);padding:10px 18px}dialog h2{font-size:19px;margin:2
 @media(orientation:landscape) and (min-width:480px) and (max-width:620px) and (max-height:500px){.panel small{font-size:11px;letter-spacing:-.5px}#power{letter-spacing:0;font-size:12px}#acts button{font-size:11px;letter-spacing:-.7px}#acts.pick button{font-size:10px}#acts.pick sub{font-size:10px}#acts{gap:4px}}
 /* El mapa pide más ancho que la pelea */
 @media(min-width:721px),(orientation:landscape) and (min-width:480px) and (max-height:500px){main:has(.mapa){grid-template-columns:minmax(0,1.9fr) minmax(0,1fr)}}
-@media(orientation:landscape) and (min-width:480px) and (max-height:500px){}
 @media(prefers-reduced-motion:reduce){.bar i{transition:none}}
 </style>
 <main><header><h1><span aria-hidden=true>✧</span> Vigilia de sal</h1><button id=sound>Sonido · No</button></header>
@@ -815,7 +815,7 @@ let told=null,shown=0
 // Dibujo chico para acompañar un texto, y texto con el dibujo de cada cosa que nombra
 const mini=name=>'<i class=mini data-icon='+name+'></i>'
 // Un objeto nombrado junto a su dibujo
-const named=n=>mini('obj-'+objects[n-1].id)+' '+objects[n-1].name
+const named=n=>'<span class=nw>'+mini('obj-'+objects[n-1].id)+' '+objects[n-1].name+'</span>'
 const stock=(name,label)=>'<i class=mini role=img aria-label='+label+' data-icon='+name+'></i>'
 const things={sal:'sal',frasco:'frasco',frascos:'frasco',furia:'furia',objeto:'cofre',arma:'obj-espada'}
 const drawn=text=>text.replace(/(?<![\p{L}])(sal|frascos?|furia|objeto|arma)(?![\p{L}])/gu,word=>'<span class=nw>'+word+' '+mini(things[word])+'</span>')
@@ -1136,6 +1136,11 @@ document.onkeydown=e=>{
  if($('modal').open){if(performance.now()-opened>600)$('modal').querySelectorAll('button')[e.key-1]?.click()}
  else (view()==='mapa'?$('map').querySelectorAll('button:not([aria-disabled=true])'):$('acts').children)[e.key-1]?.click()
 }
+// El segundo de dos toques seguidos no puede caer en lo que había debajo de una ventana
+// Se compara la hora de cada toque, no la de su respuesta: en un celular trabado llegan tarde
+let closed=-1e4
+for(let id of ['modal','info','guide'])for(let kind of ['click','close'])$(id).addEventListener(kind,e=>{closed=e.timeStamp},true)
+document.querySelector('main').addEventListener('click',e=>{if(e.timeStamp-closed<350){e.stopPropagation();e.preventDefault()}},true)
 let saved=load()
 if(saved){s=saved;choosing=false}
 draw();requestAnimationFrame(frame)
