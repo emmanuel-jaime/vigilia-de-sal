@@ -4,7 +4,21 @@ RPG de fantasía oscura por turnos, con personajes ilustrados en 2D. Diez guardi
 
 **[Jugar en el navegador](https://emmanuel-jaime.github.io/vigilia-de-sal/)**
 
-También podés descargar index.html y abrirlo sin conexión. Elegí una clase y usá los botones o las teclas 1 a 4. Leé la intención rival antes de actuar. Si caés, el viaje empieza de nuevo. La partida se guarda sola en el navegador; para empezar otra, usá «Abandonar partida» dentro de «Cómo jugar».
+También podés descargar index.html y abrirlo sin conexión. Elegí una clase y usá los botones o las teclas 1 a 5. Leé la intención rival antes de actuar. Si caés, el viaje empieza de nuevo. La partida se guarda sola en el navegador; para empezar otra, usá «Abandonar partida» dentro de «Cómo jugar».
+
+**Clases.** Cada una tiene cuatro habilidades propias: golpe, defensa, técnica (1 de furia) y especial (2 de furia). El Verdugo es la excepción: su técnica cuesta vida y da furia.
+
+**Mapa.** Antes de cada guardián hay dos paradas y vos elegís el camino. El mapa se arma al azar en cada partida:
+
+| Parada | Probabilidad base | Qué hay |
+| --- | --- | --- |
+| Pelea | 30% | Un peregrino caído; suelta sal y, a veces, un frasco |
+| Evento | 30% | Uno de siete lugares; 1 de cada 5 veces es una emboscada |
+| Hoguera | 13% | Curarse o afilar el arma |
+| Mercader | 15% | Se paga con sal; como mucho uno por tramo |
+| Cofre | 12% | Forzarlo o abrirlo despacio |
+
+En el primer tramo no hay hogueras ni mercaderes. Cada opción muestra sus probabilidades antes de elegir, y fuera de combate la vida nunca baja de 1.
 
 Los personajes, emblemas y escenarios son dibujos hechos por código. `tinta()` les da el acabado: pocos tonos planos, borde tembloroso y sombras que se funden con el fondo negro. No requiere dependencias externas para jugar.
 
@@ -14,4 +28,6 @@ Se puede jugar entero con teclado y lector de pantalla. Si el sistema tiene acti
 
 Cada personaje es una función de `FIG` en index.html, dibujada en una caja de 700 × 900 y mirando a la derecha. `POSE` vale 1 cuando ataca. Los modelos 3D anteriores, con su archivo de Blender, están en el historial, en el commit `2506afb`.
 
-Para comprobar las rutas de victoria y derrota, las habilidades de clases y guardianes, las recompensas y el guardado en una instalación de Node.js, ejecutá `node test.cjs`. GitHub también las corre solo con cada cambio.
+El camino, los eventos y sus probabilidades están en `kinds`, `AMBUSH` y `places`; las habilidades, en `skills` y `play()`. El azar sale de una semilla guardada con la partida, así que recargar no cambia un resultado.
+
+Para comprobar las rutas de victoria y derrota, las habilidades de clases y guardianes, el mapa, las probabilidades de cada evento, las recompensas y el guardado en una instalación de Node.js, ejecutá `node test.cjs`. GitHub también las corre solo con cada cambio.
