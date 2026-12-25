@@ -34,6 +34,20 @@ test('Derrota',()=>{
  assert.equal(s.h,0);assert(!play(s,CORTE))
 })
 
+test('Modelos · 15 figuras distintas, sin coordenadas rotas y dentro de la escena',()=>{
+ let seen=new Set()
+ for(let i=0;i<15;i++){
+  let faces=i<5?model(i,false,0):model(0,true,i-5),name=i<5?classes[i][0]:levels[i-5][1]
+  assert(faces.length<900,name+': demasiadas caras')
+  for(let [color,points] of faces){
+   assert.match(color,/^[0-9a-f]{6}$/,name);assert(points.length>2,name)
+   for(let [x,y,z] of points)assert(Math.abs(x)<1.6&&y>-.15&&y<3.2&&Math.abs(z)<2.2,name+': '+[x,y,z])
+  }
+  seen.add(JSON.stringify(faces))
+ }
+ assert.equal(seen.size,15)
+})
+
 // Acciones comunes
 test('Corte daña y da 1 de furia',()=>{
  let r=turn(at(ERRANTE,0),CORTE)
