@@ -522,7 +522,7 @@ function frame(now){
   disk(x,y,F/d*(.8+.5*fall),'#05051299',.25)
   c.save();c.globalAlpha=1-.4*fall;c.translate(x+(hit?3*sin(hurt*30)*(1-hurt):0),y+tall*30)
   c.rotate(side*(.07*move-1.42*fall));c.scale(side*tall,tall*(1+.007*sin(2*t+i)));c.transform(1,0,.006*sin(1.3*t+2*i),1,0,0)
-  c.imageSmoothingQuality='high';c.drawImage(sheet(name,kind,k),-FOOT[0],-FOOT[1],...SHEET);c.restore()
+  c.drawImage(sheet(name,kind,k),-FOOT[0],-FOOT[1],...SHEET);c.restore()
  }
  for(let j=0;j<55;j++)disk(W*(.5+.5*sin(j*89+.02*t)),H*(1-(t*.08+j*.093)%1),j%3?.8:1.45,'#ffca82ac')
  if(q<1){c.font='bold 22px Georgia';c.textAlign='center';for(let i=0;i<2;i++){let n=i?result.hit:result.loss;if(n&&q>i*-.5+.52){let at=['−'+n,project(i?2:-2,0,0)[0],H*(calm.matches?.2:.34-.2*q)];c.lineWidth=5;c.lineJoin='round';c.strokeStyle='#0b0a10';c.strokeText(...at);c.fillStyle='#ffe1ae';c.fillText(...at)}}}
