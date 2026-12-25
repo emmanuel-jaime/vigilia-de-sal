@@ -512,17 +512,24 @@ const KEY='vigilia-de-sal'
 // El navegador puede bloquear el almacenamiento: el juego sigue, sin guardar
 function save(){try{choosing?localStorage.removeItem(KEY):localStorage.setItem(KEY,JSON.stringify(s))}catch{}}
 function load(){try{return restore(localStorage.getItem(KEY))}catch{return null}}
-function reset(){s=start(s.k);choosing=true;result={};save();rebuild();draw();$('acts').children[s.k].focus()}
+function reset(){s=start(s.k);choosing=true;result={};save();draw();$('acts').children[s.k].focus()}
 // Inclinación del torso y apertura de piernas de cada figura
 const posture={errante:[.1,.2],oraculo:[.06,.08],verdugo:[.12,.22],sombra:[.2,.2],custodia:[.05,.14],ciervo:[.13,.12],centinela:[.1,.2],vigia:[.08,.2],obispo:[.05,.06],devorador:[.06,.16],astado:[.2,.2],cal:[.08,.2],martillo:[.12,.22],prior:[.07,.08],reina:[.05,.06]}
 const LV=[.3,.42,.62,.84]
 // Acabado de tinta: borde tembloroso, tonos planos y sombras que se funden en negro
-function tinta(raw,k,[lean,spread]=[0,0]){
+// Es un generador: cada yield es un punto donde se puede cortar para no frenar la pantalla
+const GRAIN=new Float32Array(4096);for(let i=0,z=9;i<4096;i++){z=z*16807%2147483647;GRAIN[i]=z/2147483647}
+function* tinta(raw,k,[lean,spread]=[0,0]){
  let W=raw.width,H=raw.height,g=raw.getContext('2d',{willReadFrequently:true}),A=g.getImageData(0,0,W,H),a=A.data,O=new ImageData(W,H),o=O.data
- let G=new Float32Array(4096),z=9;for(let i=0;i<4096;i++){z=z*16807%2147483647;G[i]=z/2147483647}
- let noise=(x,y)=>{let i=Math.floor(x),j=Math.floor(y),u=x-i,v=y-j;u=u*u*(3-2*u);v=v*v*(3-2*v);let p=(a,b)=>G[(a&63)+(b&63)*64];return (p(i,j)*(1-u)+p(i+1,j)*u)*(1-v)+(p(i,j+1)*(1-u)+p(i+1,j+1)*u)*v-.5}
- for(let y=0;y<H;y++)for(let x=0;x<W;x++){
-  let X=x/k,Y=y/k,low=Y-640,dx=low>0?-spread*low*Math.max(-1,Math.min(1,(X-520)/110)):lean*low,sx=Math.round(x+k*(dx+6*noise(X/30,Y/30)+3.5*noise(X/9+7,Y/9))),sy=Math.round(y+k*(6*noise(X/30+31,Y/30+11)+3.5*noise(X/9,Y/9+23)))
+ // Bloques de 16 px con algo dibujado, ellos o un vecino: el resto se saltea
+ let bw=(W>>4)+3,full=new Uint8Array(bw*((H>>4)+3))
+ for(let y=0;y<H;y++)for(let x=0,i=y*W*4+3;x<W;x++,i+=4)if(a[i]>=100){let b=((y>>4)+1)*bw+(x>>4)+1;if(full[b]!==2){full[b]=2;for(let v=-bw;v<=bw;v+=bw)for(let u=-1;u<2;u++)full[b+u+v]||=1}}
+ yield
+ let noise=(x,y)=>{let i=Math.floor(x),j=Math.floor(y),u=x-i,v=y-j;u=u*u*(3-2*u);v=v*v*(3-2*v);let p=(a,b)=>GRAIN[(a&63)+(b&63)*64];return (p(i,j)*(1-u)+p(i+1,j)*u)*(1-v)+(p(i,j+1)*(1-u)+p(i+1,j+1)*u)*v-.5}
+ for(let y=0;y<H;y++){if(y%4===3)yield;for(let x=0;x<W;x++){
+  let X=x/k,Y=y/k,low=Y-640,dx=low>0?-spread*low*Math.max(-1,Math.min(1,(X-520)/110)):lean*low,bx=Math.floor(x+k*dx)>>4
+  if(bx<-1||bx>bw-2||!full[((y>>4)+1)*bw+bx+1])continue
+  let sx=Math.round(x+k*(dx+6*noise(X/30,Y/30)+3.5*noise(X/9+7,Y/9))),sy=Math.round(y+k*(6*noise(X/30+31,Y/30+11)+3.5*noise(X/9,Y/9+23)))
   if(sx<0||sy<0||sx>=W||sy>=H)continue
   let i=(sy*W+sx)*4,al=a[i+3];if(al<100)continue
   let r=a[i],gg=a[i+1],b=a[i+2],m=Math.max(r,gg,b)/255,n=.16*noise((X+Y*.5)/5,(Y-X*.5)/26)+.1*noise(X/3,Y/3)
@@ -531,64 +538,97 @@ function tinta(raw,k,[lean,spread]=[0,0]){
   let j=(y*W+x)*4,q=t?t/Math.max(m,.02):0,l=(r*.3+gg*.59+b*.11),sat=1.25
   for(let c=0;c<3;c++)o[j+c]=Math.min(255,(l+(a[i+c]-l)*sat)*q+(t>.7?[14,10,2][c]:0))
   o[j+3]=255
- }
+ }}
  let el=document.createElement('canvas');el.width=W;el.height=H;el.getContext('2d').putImageData(O,0,0);return el
 }
-function plate(name,w,h,k,pose,color,view=[0,0,1]){
+function* plate(name,w,h,k,pose,color,view=[0,0,1]){
  let el=document.createElement('canvas');el.width=Math.ceil(w*k);el.height=Math.ceil(h*k)
  let g=el.getContext('2d',{willReadFrequently:true});g.scale(k,k);g.scale(view[2],view[2]);g.translate(-view[0],-view[1]);figure(name,g,pose,color)
- return tinta(el,k*view[2],view[2]===1?posture[name]:undefined)
+ yield
+ return yield* tinta(el,k*view[2],view[2]===1?posture[name]:undefined)
 }
-// Láminas ya entintadas de los personajes en pantalla, al tamaño que hace falta
-let sheets=new Map(),drawn=''
-function sheet(name,kind,k){
- let key=name+kind+k,out=sheets.get(key)
- if(out)return out
- if(kind==='flash'){
-  out=document.createElement('canvas');let o=out.getContext('2d'),from=sheet(name,'idle',k)
-  out.width=from.width;out.height=from.height;o.drawImage(from,0,0);o.globalCompositeOperation='source-atop';o.fillStyle='#fff3dcdd';o.fillRect(0,0,out.width,out.height)
- }else out=plate(name,...SHEET,k,kind==='attack'?1:0)
- if(sheets.size>9)sheets.clear()
- sheets.set(key,out);return out
-}
-// Emblemas de los botones, como imagen de fondo
-const emblems=new Map()
-function emblem(name){
- if(!emblems.has(name)){
-  let i=heroes.indexOf(name),el
-  if(i<0)el=plate(name,400,400,.45)
-  else{
-   el=plate('ult'+i+'fondo',400,400,.45);let head=plate(name,400,400,.45,0,0,[290,130,1.05])
-   el.getContext('2d').drawImage(head,0,0)
-  }
-  emblems.set(name,'url('+el.toDataURL()+')')
+// Dibujos listos. La clave dice qué es: «figura|nombre|pose|escala», «emblema|nombre» o «lugar|nivel»
+const art=new Map()
+let job,scene=0,dense=1
+const make={
+ *figura(name,pose,k){
+  if(pose!=='flash')return yield* plate(name,...SHEET,+k,pose==='attack'?1:0)
+  let from=pick(name,'idle',k),el=document.createElement('canvas'),o=el.getContext('2d')
+  el.width=from.width;el.height=from.height;o.drawImage(from,0,0);o.globalCompositeOperation='source-atop';o.fillStyle='#fff3dcdd';o.fillRect(0,0,el.width,el.height)
+  return el
+ },
+ *emblema(name){
+  let i=heroes.indexOf(name),el=yield* plate(i<0?name:'ult'+i+'fondo',400,400,.45)
+  if(i>=0)el.getContext('2d').drawImage(yield* plate(name,400,400,.45,0,0,[290,130,1.05]),0,0)
+  return 'url('+el.toDataURL()+')'
+ },
+ *lugar(l){
+  let color='#'+levels[l][4],moon=yield* plate('eclipse',400,400,1,+l,color),top=yield* plate('ojiva',1200,210,.8,0,color),bottom=yield* plate('piedras',1200,230,.8,0,color)
+  return {moon,top:'url('+top.toDataURL()+')',bottom:'url('+bottom.toDataURL()+')'}
  }
- return emblems.get(name)
 }
-let moon
-function rebuild(){
- let now=s.k+'/'+s.l;if(now===drawn)return
- let place=drawn.split('/')[1]!==String(s.l),color='#'+levels[s.l][4];drawn=now
- if(!place)return
- moon=plate('eclipse',400,400,1,s.l,color)
- let root=document.documentElement.style
- root.setProperty('--place',color)
- root.setProperty('--top','url('+plate('ojiva',1200,210,.8,0,color).toDataURL()+')')
- root.setProperty('--bottom','url('+plate('piedras',1200,230,.8,0,color).toDataURL()+')')
+// Tamaño en pantalla de cada personaje (0 clase, 1 guardián) y escala de su lámina
+const tallness=(i,l)=>scene*(i?.58+l*.004:.5)/800
+const zoom=(i,l)=>Math.min(1,Math.ceil(tallness(i,l)*dense*20)/20)
+// La lámina pedida o, si todavía no está, lo más parecido que haya
+function pick(name,pose,k){
+ let el=art.get('figura|'+name+'|'+pose+'|'+k)
+ if(!el)for(let [key,old] of art)if(key.startsWith('figura|'+name+'|'+pose+'|'))el=old
+ return el||(pose==='idle'?undefined:pick(name,'idle',k))
+}
+// Todo lo que hace falta, en orden: lo que se ve ahora, los golpes y el nivel siguiente
+function wanted(){
+ let l=s.l,hero=heroes[s.k],hits=calm.matches?[]:['attack','flash'],fig=(i,n,name,poses)=>poses.map(p=>'figura|'+name+'|'+p+'|'+zoom(i,n))
+ let now=[...fig(0,l,hero,['idle']),...fig(1,l,bosses[l],['idle']),...[...document.querySelectorAll('[data-icon]')].map(el=>'emblema|'+el.dataset.icon),'lugar|'+l]
+ let soon=[...fig(0,l,hero,hits),...fig(1,l,bosses[l],hits)]
+ if(choosing)soon.unshift(...['corte','guardia','ult'+s.k,'frasco'].map(n=>'emblema|'+n),...heroes.flatMap(n=>fig(0,l,n,['idle'])))
+ else if(l<9)soon.push(...fig(1,l+1,bosses[l+1],['idle',...hits]),'lugar|'+(l+1))
+ return [now,soon]
+}
+// Dibuja de a poco: corta apenas se cumple el tiempo que le toca en este cuadro
+function work(){
+ let from=performance.now(),limit
+ do{
+  let [now,soon]=wanted(),all=[...now,...soon],need=now.some(key=>!art.has(key))
+  if(busy&&!need)return
+  limit=need?24:$('modal').open||choosing?14:9
+  if(job&&!all.includes(job.key))job=null
+  if(!job){
+   let key=all.find(key=>!art.has(key))
+   if(!key){for(let old of art.keys())if(!old.startsWith('emblema')&&!all.includes(old))art.delete(old);return}
+   let [kind,...rest]=key.split('|');job={key,steps:make[kind](...rest)}
+  }
+  let step
+  do step=job.steps.next();while(!step.done&&performance.now()-from<limit)
+  if(step.done){
+   let [kind,name,pose]=job.key.split('|')
+   // Aparece de a poco solo si no había nada en su lugar
+   if(pose==='idle')step.value.since=pick(name,pose)?-1e4:performance.now()
+   art.set(job.key,step.value);job=null
+   if(kind!=='figura')dress()
+  }
+ }while(performance.now()-from<limit)
+}
+// Pone emblemas y decorado a medida que están listos
+function dress(){
+ for(let el of document.querySelectorAll('[data-icon]')){let url=art.get('emblema|'+el.dataset.icon)||'',ico=el.firstChild;if(ico.dataset.shown!==(url?el.dataset.icon:'')){ico.dataset.shown=url?el.dataset.icon:'';ico.style.backgroundImage=url}}
+ let root=document.documentElement.style,place=art.get('lugar|'+s.l);root.setProperty('--place','#'+levels[s.l][4])
+ if(place&&root.getPropertyValue('--top')!==place.top){root.setProperty('--top',place.top);root.setProperty('--bottom',place.bottom)}
 }
 function tone(f){if(!on)return;let a=audio.createOscillator(),g=audio.createGain();a.type='triangle';a.frequency.value=f;a.frequency.exponentialRampToValueAtTime(f/2,audio.currentTime+.22);g.gain.value=.21;g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.35);a.connect(g).connect(audio.destination);a.start();a.stop(audio.currentTime+.36)}
 $('sound').onclick=()=>{audio??=new AudioContext();audio.resume();on=!on;put('sound','Sonido · '+(on?'Sí':'No'));tone(330)}
-let last=-100,born=0
+let last=-100
 function frame(now){
  requestAnimationFrame(frame)
- if(now-last<(busy?22:48))return
+ if(now-last<(busy?22:48)){work();return}
  last=now
  let W=canvas.clientWidth,H=canvas.clientHeight,D=Math.min(2,devicePixelRatio||1)
  if(!W||!H)return
  if(canvas.width!==Math.round(W*D)||canvas.height!==Math.round(H*D)){canvas.width=Math.round(W*D);canvas.height=Math.round(H*D)}
- let c=ctx,L=s.l,A='#'+levels[L][4],still=calm.matches,t=still?0:now/1000,q=(now-anim)/680,size=Math.min(H,W*1.05)
+ let c=ctx,L=s.l,A='#'+levels[L][4],still=calm.matches,t=still?0:now/1000,q=(now-anim)/680,size=Math.min(H,W*1.05),moon=art.get('lugar|'+L)?.moon
+ scene=size;dense=D
  c.setTransform(D,0,0,D,0,0);c.fillStyle='#000';c.fillRect(0,0,W,H)
- let r=size*.3;c.globalAlpha=.42;c.drawImage(moon,W*.7-r,H*.3-r,2*r,2*r);c.globalAlpha=1
+ let r=size*.3;c.globalAlpha=.42;if(moon)c.drawImage(moon,W*.7-r,H*.3-r,2*r,2*r);c.globalAlpha=1
  for(let j=0;j<26;j++){let y=1-(t*.04+j*.093)%1;c.fillStyle=A;c.globalAlpha=.7*y;c.fillRect(W*(.5+.5*sin(j*89+.05*t)),H*y,j%3?1.5:2.5,j%3?1.5:2.5)}c.globalAlpha=1
  // El rival arriba a la derecha y detrás; la clase abajo a la izquierda y delante
  for(let i of [1,0]){
@@ -596,14 +636,12 @@ function frame(now){
   if(still||i&&!s.e||!i&&!result.hit)move=0
   let hurt=i?result.hit&&(q-.19)/.4:result.loss&&(q-.71)/.4,hit=!still&&hurt>0&&hurt<1
   let dead=i?!s.e:!s.h,fall=dead?still?1:Math.max(0,Math.min(1,(q-(i?.35:.8))/.55)):0;fall*=fall
-  let tall=size*(i?.58+L*.004:.5)/800,k=Math.min(1,Math.ceil(tall*D*20)/20)
-  let kind=hit&&hurt<.3?'flash':move>.3?'attack':'idle'
+  let tall=tallness(i,L)
+  let pic=pick(name,hit&&hurt<.3?'flash':move>.3?'attack':'idle',zoom(i,L)),seen=pic&&!still?Math.min(1,Math.max(0,(now-(pic.since??-1e4))/250)):1
   let x=W*(i?.72:.27)+side*W*(.2*move-(hit?.05*(1-hurt):0)),y=H*(i?.7:.985)-side*H*.13*move
-  c.save();c.globalAlpha=1-.55*fall;c.translate(x+(hit?4*sin(hurt*30)*(1-hurt):0),y+size*.03*fall)
+  c.save();c.globalAlpha=(1-.55*fall)*seen;c.translate(x+(hit?4*sin(hurt*30)*(1-hurt):0),y+size*.03*fall)
   c.rotate(side*(.06*move+1.42*fall));c.scale(side*tall,tall*(1+.007*sin(2*t+i)));c.transform(1,0,.006*sin(1.3*t+2*i),1,0,0)
-  c.drawImage(sheet(name,kind,k),-FOOT[0],-FOOT[1],...SHEET);c.restore()
-  // Deja lista la pose de ataque antes de que haga falta
-  if(!sheets.has(name+'attack'+k)&&!still&&!busy&&!choosing&&now-born>400){sheet(name,'attack',k);sheet(name,'flash',k)}
+  if(pic)c.drawImage(pic,-FOOT[0],-FOOT[1],...SHEET);c.restore()
   let n=i?result.hit:result.loss,cx=W*(i?.72:.27),cy=H*(i?.42:.72)
   if(n&&hit&&hurt<.6){
    // Tajo de tinta que cruza al que recibe el golpe
@@ -615,11 +653,12 @@ function frame(now){
    c.font='700 '+Math.round(size*.075)+'px ui-monospace,Menlo,Consolas,monospace';c.textAlign='center';c.lineWidth=7;c.lineJoin='round';c.strokeStyle='#000';c.strokeText(...at);c.fillStyle=i?'#ffe9a8':'#ff5a48';c.fillText(...at)
   }
  }
+ work()
 }
 // Un botón no disponible sigue recibiendo el foco: así se puede leer y no se pierde el lugar
 function fill(el,title,info,fn,off=false,icon){
  if(!el.firstChild)el.innerHTML=(icon?'<i class=ico></i>':'')+'<span></span>'
- if(icon&&el.dataset.icon!==icon){el.dataset.icon=icon;el.firstChild.style.backgroundImage=emblem(icon)}
+ if(icon)el.dataset.icon=icon
  let text=title+'<sub>'+info+'</sub>';if(el.lastChild.innerHTML!==text)el.lastChild.innerHTML=text
  el.setAttribute('aria-disabled',off||busy&&!!icon);el.classList.toggle('off',off);el.onclick=()=>{if(el.getAttribute('aria-disabled')!=='true')fn()}
 }
@@ -646,13 +685,14 @@ function draw(msg){
  $('acts').className=choosing?'pick':'';$('acts').setAttribute('aria-label',choosing?'Clases':'Acciones')
  $('go').hidden=!choosing;$('quit').hidden=choosing;put('rule',choosing?'':hint+' '+skill+' · '+bonus)
  if(choosing){
-  actions(classes.map(([n,h,a],i)=>[n,h+' vida<br>'+a+' daño',()=>{s=start(i);rebuild();draw()},false,heroes[i]]))
+  actions(classes.map(([n,h,a],i)=>[n,h+' vida<br>'+a+' daño',()=>{s=start(i);draw()},false,heroes[i]]))
   ;[...$('acts').children].forEach((el,i)=>{el.className=i===s.k?'sel':'';el.setAttribute('aria-pressed',i===s.k)})
-  return
+  dress();return
  }
  actions([['Corte',s.atk+' daño<br>+1 furia'],['Guardia','Bloquea '+guard(s,d)+'<br>+1 furia'],[skill,(s.ult+(s.k===2&&s.e<=max/2?14:0))+' daño<br>−2 furia',s.f<2],['Frasco ×'+s.p,'Cura 36<br>de vida',!s.p||s.h===s.max]].map(([a,b,z],i)=>[a,b,()=>act(i),!!z,['corte','guardia','ult'+s.k,'frasco'][i]]))
+ dress()
 }
-$('go').onclick=()=>{choosing=false;born=performance.now();save();draw();$('acts').children[0].focus();tone(440)}
+$('go').onclick=()=>{choosing=false;save();draw();$('acts').children[0].focus();tone(440)}
 $('quit').onclick=()=>{if(!busy&&confirm('¿Abandonar esta partida y volver a elegir clase?')){$('quit').closest('details').open=false;reset()}}
 function act(i){
  if(busy||choosing)return
@@ -667,8 +707,8 @@ function end(){
  let m=$('modal'),win=s.h&&s.l===9
  m.innerHTML='<small>Nivel '+(s.l+1)+' / 10 · '+s.total+' turnos</small><h2 id=result>'+(!s.h?'La sal te reclama':win?'Rompiste el eclipse':'Guardián vencido')+'</h2><p>'+(!s.h?'Caíste ante '+levels[s.l][1]+'.':win?'La marea abandona la abadía. Sobreviviste con '+s.h+' de vida.':'Te quedan '+s.h+' de vida. Próxima parada · '+levels[s.l+1][0])+'</p>'
  if(!s.h||win)button('Nueva partida','Volver a elegir clase',()=>{m.close();reset()},'modal')
- else [['Filo de bronce','+2 corte, +4 especial, cura 18'],['Voto de hierro','+3 guardia, +7 vida máxima, cura 18'],['Manantial','Cura 42 y repone un frasco']].forEach(([a,b],i)=>button(a,b,()=>{let now=performance.now();if(now-opened<600){opened=now;return}advance(s,i);save();m.close();rebuild();draw();$('acts').children[0].focus();born=performance.now()},'modal',['corte','guardia','frasco'][i]))
- m.showModal();opened=performance.now()
+ else [['Filo de bronce','+2 corte, +4 especial, cura 18'],['Voto de hierro','+3 guardia, +7 vida máxima, cura 18'],['Manantial','Cura 42 y repone un frasco']].forEach(([a,b],i)=>button(a,b,()=>{let now=performance.now();if(now-opened<600){opened=now;return}advance(s,i);save();m.close();draw();$('acts').children[0].focus()},'modal',['corte','guardia','frasco'][i]))
+ dress();m.showModal();opened=performance.now()
 }
 $('modal').oncancel=e=>e.preventDefault()
 // Si el navegador fuerza el cierre con Escape, la elección sigue pendiente
@@ -682,6 +722,6 @@ document.onkeydown=e=>{
 }
 let saved=load()
 if(saved){s=saved;choosing=false}
-rebuild();draw();requestAnimationFrame(frame)
+draw();requestAnimationFrame(frame)
 if(saved&&(!s.h||!s.e))end()
 </script></html>
