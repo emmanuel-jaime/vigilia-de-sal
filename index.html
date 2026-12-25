@@ -1,11 +1,11 @@
 <!doctype html><html lang=es><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Vigilia de sal</title>
 <style>
 *{box-sizing:border-box}
-:root{--bone:#efe6d3;--dim:#b3a994;--place:#89aabd}
+:root{--bone:#efe6d3;--place:#89aabd}
 body{margin:0;background:#000;color:var(--bone);font:15px/1.35 ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace;min-height:100svh;display:grid;justify-items:center;align-content:start}
 /* Friso y piedras del lugar, dibujados por código */
 body:before,body:after{content:'';position:fixed;left:0;right:0;z-index:-1;pointer-events:none;background-position:center;background-repeat:repeat-x}
-body:before{top:0;height:84px;background-image:var(--top);background-size:480px auto;opacity:.5}
+body:before{top:0;height:84px;background-image:var(--top);background-size:480px auto;opacity:.35}
 body:after{bottom:0;height:92px;background-image:var(--bottom);background-size:480px auto;opacity:.5;mask-image:linear-gradient(transparent,#000 55%);-webkit-mask-image:linear-gradient(transparent,#000 55%)}
 main{width:min(100%,520px);padding:10px 10px 14px}
 header,footer,.line{display:flex;align-items:center;justify-content:space-between;gap:8px}
@@ -17,7 +17,7 @@ button[aria-disabled=true]{cursor:default}
 #sound{border-width:2px;padding:6px 10px;font-size:13px}
 .data{margin:10px 0 8px;padding:5px 2px;border:solid var(--bone);border-width:2px 0;background:#000c;font-size:14px}
 strong{font-weight:700;font-size:16px;line-height:1.15}small{font-size:13px}
-#field{position:relative;overflow:hidden;height:clamp(300px,51svh,520px)}
+#field{position:relative;overflow:hidden;height:clamp(300px,51vh,520px);height:clamp(300px,51svh,520px)}
 #arena{position:absolute;inset:0;width:100%;height:100%}
 .panel{position:absolute;width:45%;background:#000d;border:3px solid var(--bone);border-radius:8px;padding:7px 9px 8px;z-index:1}
 #foeBox{left:0;top:0}#heroBox{right:0;bottom:0;border-color:#e98a7c}
@@ -35,7 +35,7 @@ strong{font-weight:700;font-size:16px;line-height:1.15}small{font-size:13px}
 #acts.pick button{font-size:12px}
 sub{display:block;font-size:12px;font-weight:400;line-height:1.25;color:#cfc5b1;margin-top:2px;vertical-align:baseline}
 #acts .off sub{color:#a89f8d}
-@media(max-height:780px){body:after{display:none}#field{height:clamp(270px,47svh,520px)}main{padding-top:6px}.data{margin:6px 0}}
+@media(max-height:780px){body:after{display:none}#field{height:clamp(270px,47vh,520px);height:clamp(270px,47svh,520px)}main{padding-top:6px}.data{margin:6px 0}}
 #go{width:100%;margin-top:12px;font-weight:700;border-color:#ffd27f;color:#ffd27f;padding:11px}
 #rule{text-align:center;font-size:13px;color:#cdbf9f;margin-top:8px}
 footer{margin-top:10px;font-size:13px}details{position:relative;z-index:5}summary{cursor:pointer;padding:3px}
@@ -46,18 +46,18 @@ dialog button{width:100%;margin:5px 0;display:flex;align-items:center;gap:12px;t
 h2{font-size:24px;margin:8px 0}p{margin:8px 0;color:#d8cfbe}
 @media(max-width:350px){strong{font-size:14px}#intent{font-size:13px}#acts.pick button{font-size:11px}#acts.pick sub{font-size:11px}}
 /* Pantalla ancha: escena a la izquierda, controles a la derecha */
-@media(min-width:721px),(orientation:landscape) and (max-height:500px){
+@media(min-width:721px),(orientation:landscape) and (min-width:480px) and (max-height:500px){
 body{align-content:center}
-main{width:min(100%,1080px);display:grid;grid-template:auto auto minmax(0,1fr) auto auto auto auto/minmax(0,1.2fr) minmax(0,1fr);column-gap:26px;height:min(100svh,720px);padding:16px 20px}
+main{width:min(100%,1080px);display:grid;grid-template:auto auto minmax(0,1fr) auto auto auto auto/minmax(0,1.2fr) minmax(0,1fr);column-gap:26px;height:min(100vh,720px);height:min(100svh,720px);padding:16px 20px}
 header,.data{grid-column:1/-1}h1{font-size:22px}
 #field{grid-column:1;grid-row:3/-1;height:auto;min-height:0}#log,#acts,#go,#rule,footer{grid-column:2}
 #log{font-size:16px;align-items:end;padding-bottom:16px}#acts{gap:10px}#acts button{font-size:15px}.panel{padding:10px 13px 11px}strong{font-size:19px}#intent{font-size:16px}
 #rule{margin-top:18px;font-size:14px}footer{margin-top:18px}
 }
 /* Celular apaisado */
-@media(orientation:landscape) and (max-height:500px){
+@media(orientation:landscape) and (min-width:480px) and (max-height:500px){
 body:before,body:after{display:none}
-main{width:100%;height:100svh;min-height:300px;padding:6px 12px;column-gap:12px}
+main{width:100%;height:100vh;height:100svh;min-height:300px;padding:6px 12px;column-gap:12px}
 h1{font-size:15px}#sound{padding:2px 8px}.data{margin:5px 0;padding:2px;font-size:13px}
 .panel{padding:4px 7px 5px;border-width:2px;width:47%}strong{font-size:14px}.bar{height:8px;margin:4px 0 2px}#intent{font-size:12px;margin-top:3px;padding-top:3px}#power{font-size:14px}
 #log{min-height:0;font-size:13px;padding:0;align-items:center}#acts{gap:6px}#acts button{font-size:12px;gap:2px}.ico{border-width:3px}#acts .ico{width:min(100%,17svh)}sub,#acts.pick sub{font-size:11px;margin-top:0}
@@ -66,7 +66,7 @@ h1{font-size:15px}#sound{padding:2px 8px}.data{margin:5px 0;padding:2px;font-siz
 details div{max-height:calc(100svh - 50px);overflow:auto;padding:10px;font-size:13px}
 dialog{width:min(600px,94vw);padding:10px 18px}dialog h2{font-size:19px;margin:2px 0}dialog p{margin:3px 0}dialog button{padding:4px 8px;margin:3px 0}dialog button .ico{width:42px}
 }
-@media(orientation:landscape) and (max-width:620px) and (max-height:500px){#acts button{font-size:11px;letter-spacing:-.7px}#acts.pick button{font-size:10px}#acts.pick sub{font-size:10px}#acts{gap:4px}}
+@media(orientation:landscape) and (min-width:480px) and (max-width:620px) and (max-height:500px){#acts button{font-size:11px;letter-spacing:-.7px}#acts.pick button{font-size:10px}#acts.pick sub{font-size:10px}#acts{gap:4px}}
 @media(prefers-reduced-motion:reduce){.bar i{transition:none}}
 </style>
 <main><header><h1><span aria-hidden=true>✧</span> Vigilia de sal</h1><button id=sound>Sonido · No</button></header>
@@ -603,7 +603,7 @@ function frame(now){
   c.rotate(side*(.06*move+1.42*fall));c.scale(side*tall,tall*(1+.007*sin(2*t+i)));c.transform(1,0,.006*sin(1.3*t+2*i),1,0,0)
   c.drawImage(sheet(name,kind,k),-FOOT[0],-FOOT[1],...SHEET);c.restore()
   // Deja lista la pose de ataque antes de que haga falta
-  if(!sheets.has(name+'attack'+k)&&!busy&&!choosing&&now-born>400){sheet(name,'attack',k);sheet(name,'flash',k)}
+  if(!sheets.has(name+'attack'+k)&&!still&&!busy&&!choosing&&now-born>400){sheet(name,'attack',k);sheet(name,'flash',k)}
   let n=i?result.hit:result.loss,cx=W*(i?.72:.27),cy=H*(i?.42:.72)
   if(n&&hit&&hurt<.6){
    // Tajo de tinta que cruza al que recibe el golpe
@@ -656,7 +656,8 @@ $('go').onclick=()=>{choosing=false;born=performance.now();save();draw();$('acts
 $('quit').onclick=()=>{if(!busy&&confirm('¿Abandonar esta partida y volver a elegir clase?')){$('quit').closest('details').open=false;reset()}}
 function act(i){
  if(busy||choosing)return
- result=play(s,i);if(!result)return
+ let r=play(s,i);if(!r)return
+ result=r
  save();busy=true;anim=performance.now();tone([180,110,85,520][i])
  let {hit,loss,cure,regen}=result,msg=(hit?'Causaste '+hit+' de daño. ':i===1?'Guardia. ':'')+(cure?'Curaste '+cure+'. ':'')+'Recibiste '+loss+'.'+(regen?' El rival recuperó '+regen+'.':'')
  draw(msg)
@@ -666,16 +667,17 @@ function end(){
  let m=$('modal'),win=s.h&&s.l===9
  m.innerHTML='<small>Nivel '+(s.l+1)+' / 10 · '+s.total+' turnos</small><h2 id=result>'+(!s.h?'La sal te reclama':win?'Rompiste el eclipse':'Guardián vencido')+'</h2><p>'+(!s.h?'Caíste ante '+levels[s.l][1]+'.':win?'La marea abandona la abadía. Sobreviviste con '+s.h+' de vida.':'Te quedan '+s.h+' de vida. Próxima parada · '+levels[s.l+1][0])+'</p>'
  if(!s.h||win)button('Nueva partida','Volver a elegir clase',()=>{m.close();reset()},'modal')
- else [['Filo de bronce','+2 corte, +4 especial, cura 18'],['Voto de hierro','+3 guardia, +7 vida máxima, cura 18'],['Manantial','Cura 42 y repone un frasco']].forEach(([a,b],i)=>button(a,b,()=>{advance(s,i);save();m.close();rebuild();draw();born=performance.now()},'modal',['corte','guardia','frasco'][i]))
+ else [['Filo de bronce','+2 corte, +4 especial, cura 18'],['Voto de hierro','+3 guardia, +7 vida máxima, cura 18'],['Manantial','Cura 42 y repone un frasco']].forEach(([a,b],i)=>button(a,b,()=>{let now=performance.now();if(now-opened<600){opened=now;return}advance(s,i);save();m.close();rebuild();draw();$('acts').children[0].focus();born=performance.now()},'modal',['corte','guardia','frasco'][i]))
  m.showModal();opened=performance.now()
 }
 $('modal').oncancel=e=>e.preventDefault()
 // Si el navegador fuerza el cierre con Escape, la elección sigue pendiente
 $('modal').onclose=()=>{if(!choosing&&(!s.h||!s.e))$('modal').showModal()}
 document.onkeydown=e=>{
+ if(e.repeat&&(e.key==='Enter'||e.key===' '))e.preventDefault()
  if(e.repeat||e.ctrlKey||e.altKey||e.metaKey||!/^[1-5]$/.test(e.key))return
  // La espera evita elegir recompensa con una tecla apretada durante el combate
- if($('modal').open){if(performance.now()-opened>400)$('modal').querySelectorAll('button')[e.key-1]?.click()}
+ if($('modal').open){if(performance.now()-opened>600)$('modal').querySelectorAll('button')[e.key-1]?.click()}
  else $('acts').children[e.key-1]?.click()
 }
 let saved=load()
