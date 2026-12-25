@@ -815,7 +815,7 @@ let told=null,shown=0
 // Dibujo chico para acompañar un texto, y texto con el dibujo de cada cosa que nombra
 const mini=name=>'<i class=mini data-icon='+name+'></i>'
 // Un objeto nombrado junto a su dibujo
-const named=n=>'<span class=nw>'+mini('obj-'+objects[n-1].id)+' '+objects[n-1].name+'</span>'
+const named=n=>{let [word,...rest]=objects[n-1].name.split(' ');return ['<span class=nw>'+mini('obj-'+objects[n-1].id)+' '+word+'</span>',...rest].join(' ')}
 const stock=(name,label)=>'<i class=mini role=img aria-label='+label+' data-icon='+name+'></i>'
 const things={sal:'sal',frasco:'frasco',frascos:'frasco',furia:'furia',objeto:'cofre',arma:'obj-espada'}
 const drawn=text=>text.replace(/(?<![\p{L}])(sal|frascos?|furia|objeto|arma)(?![\p{L}])/gu,word=>'<span class=nw>'+word+' '+mini(things[word])+'</span>')
