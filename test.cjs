@@ -310,6 +310,7 @@ test('Objetos · cinco por espacio, con nombre, dibujo y efecto propios',()=>{
  let words={atk:'golpe',ult:'especial',def:'guardia',max:'vida máxima'}
  for(let {gain,note} of objects)for(let key in gain)assert(note.includes(words[key]?'+'+gain[key]+' '+words[key]:String(gain[key])),note)
 })
+test('Objetos · precio de venta y guardianes que los dejan',()=>{assert.equal(SCRAP,12);assert.deepEqual(GIFT,[0,3,6])})
 test('Objetos · equipar, cambiar y vender',()=>{
  let s=start(ERRANTE);s.n=num('espada');assert(take(s,true));assert.deepEqual([s.atk,s.w,s.n,s.o],[16,num('espada'),0,0])
  s.n=num('guadana');assert.equal(take(s,true).sold,num('espada'));assert.deepEqual([s.atk,s.ult,s.w,s.o],[14,38,num('guadana'),SCRAP])
@@ -318,7 +319,7 @@ test('Objetos · equipar, cambiar y vender',()=>{
  s.n=num('yelmo');take(s,true);assert.deepEqual([s.max,s.h],[114,114]);s.n=num('cota');take(s,true);assert.deepEqual([s.max,s.h,s.def],[100,100,25])
 })
 test('Objetos · con uno en la mano hay que decidir antes de seguir',()=>{
- let s=start(ERRANTE);s.n=1;assert(!travel(s,0));s=visit('mercader',{o:99,n:1});assert(!choose(s,0));leave(s);assert.equal(s.m,2)
+ let s=start(ERRANTE);s.n=1;assert(!travel(s,0));assert(!play(at(ERRANTE,0,{n:1}),GOLPE));s=visit('mercader',{o:99,n:1});assert(!choose(s,0));leave(s);assert.equal(s.m,2)
 })
 test('Objetos · armas',()=>{
  assert.equal(turn(wearing(at(ERRANTE,0,{h:50,t:2}),'daga'),GOLPE).cure,2);assert.equal(turn(wearing(at(ERRANTE,0,{h:50,t:2}),'daga'),DEFENSA).cure,0)
@@ -340,6 +341,9 @@ test('Objetos · amuletos',()=>{
  s=wearing(at(ERRANTE,1,{e:0}),'moneda');advance(s,0);assert.equal(s.o,29)
  r=turn(wearing(at(ERRANTE,0,{t:1,h:5}),'vela'),GOLPE);assert.deepEqual([r.saved,r.s.h,r.s.j],[true,20,0])
  r.s.t=1;r.s.h=5;assert.equal(turn(r.s,GOLPE).s.h,0)
+ // La moneda también suma con los caídos y el rosario no revive
+ let coin=wearing(at(ERRANTE,2,{z:3,y:1,e:0,r:77}),'moneda'),bare=at(ERRANTE,2,{z:3,y:1,e:0,r:77});assert.equal(loot(coin).salt,loot(bare).salt+9)
+ assert.equal(turn(wearing(at(ERRANTE,0,{t:1,h:5}),'rosario'),GOLPE).s.h,0)
 })
 test('Objetos · no se repiten hasta verlos todos y nunca sale el que llevás',()=>{
  let s=start(ERRANTE,77),seen=[]
@@ -358,10 +362,15 @@ test('Objetos · el mercader trae dos distintos y cada uno se compra una vez',()
  for(let g=1;g<400;g++){
   let s={...start(0,g*715827),l:3,o:200},c=trail(s).rows[0].indexOf('mercader');if(c<0)continue
   travel(s,c);shops++;let list=offers(s);assert.equal(list.length,4);assert.notEqual(list[2][0],list[3][0])
-  let [name,{o:price}]=list[g%2+2];assert(choose(s,g%2+2));assert.equal(objects[s.n-1].name,name);assert.equal(s.o,200-price);assert.equal(s.m,2)
+  let [name,{o:price}]=list[g%2+2];assert(choose(s,g%2+2));assert.equal(objects[s.n-1].name,name);assert.equal(s.o,200-price);assert.equal(s.m,2);assert(s.x>>s.n&1)
   assert(!choose(s,0));take(s,true);assert(!offers(s).some(o=>o[0]===name));assert.equal(offers(s).length,3);assert.deepEqual(restore(JSON.stringify(s)),s)
  }
  assert(shops>50)
+ // Con uno solo sin ver igual trae dos
+ for(let g=1,n=0;n<20;g++){
+  let s={...start(0,g*715827),l:3,x:65534&~(1<<7)},c=trail(s).rows[0].indexOf('mercader');if(c<0)continue
+  n++;travel(s,c);let two=[s.q>>4,s.q&15];assert(two.includes(7)&&two.every(n=>n)&&two[0]!==two[1])
+ }
 })
 
 // Guardado
@@ -371,7 +380,7 @@ test('Guardado · conserva una partida a mitad de camino',()=>{
 })
 test('Guardado · descarta datos rotos',()=>{
  for(let text of [null,'','{','null','[]','7'])assert.equal(restore(text),null)
- for(let bad of [{k:9},{l:10},{l:-1},{h:101},{h:-1},{h:'50'},{e:50},{f:4},{p:null},{atk:1.5},{max:0,h:0},{m:3},{z:6},{y:3},{c:3},{v:99},{g:0},{r:0},{r:2147483647},{o:-1},{w:6},{b:1},{j:16},{n:16},{m:0,n:1},{q:999},{x:-1}])
+ for(let bad of [{k:9},{l:10},{l:-1},{h:101},{h:-1},{h:'50'},{e:50},{f:4},{p:null},{atk:1.5},{max:0,h:0},{m:3},{z:6},{y:3},{c:3},{v:99},{g:0},{r:0},{r:2147483647},{o:-1},{w:6},{b:1},{j:16},{n:16},{m:0,n:1},{q:999},{x:-1},{x:65536},{w:1,atk:2}])
   assert.equal(restore(JSON.stringify({...start(0),...bad})),null,JSON.stringify(bad))
 })
 

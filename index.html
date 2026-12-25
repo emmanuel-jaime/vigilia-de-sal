@@ -12,7 +12,7 @@ header,footer,.line{display:flex;align-items:center;justify-content:space-betwee
 h1{font-size:17px;font-weight:700;margin:0;letter-spacing:1px}h1 span{color:var(--place)}
 button{color:inherit;cursor:pointer;font:inherit;background:#000;border:3px solid var(--bone);border-radius:8px;padding:8px;touch-action:manipulation}
 button:hover:not([aria-disabled=true]){background:#241d17}
-button:focus-visible,summary:focus-visible{outline:3px solid #ffd27f;outline-offset:2px}
+button:focus-visible{outline:3px solid #ffd27f;outline-offset:2px}
 button[aria-disabled=true]{cursor:default}
 #sound{border-width:2px;padding:6px 10px;font-size:13px}
 .data{margin:10px 0 8px;padding:5px 2px;border:solid var(--bone);border-width:2px 0;background:#000c;font-size:14px}
@@ -38,9 +38,9 @@ sub{display:block;font-size:12px;font-weight:400;line-height:1.25;color:#cfc5b1;
 @media(max-height:780px){body:after{display:none}#field{height:clamp(270px,47vh,520px);height:clamp(270px,47svh,520px)}main{padding-top:6px}.data{margin:6px 0}}
 #go{width:100%;margin-top:12px;font-weight:700;border-color:#ffd27f;color:#ffd27f;padding:11px}
 #rule{text-align:center;font-size:13px;color:#cdbf9f;margin-top:8px}
-footer{margin-top:10px;font-size:13px}details{position:relative;z-index:5}summary{cursor:pointer;padding:3px}
-details div{position:absolute;right:0;bottom:28px;background:#000;padding:14px;width:min(335px,88vw);border:3px solid var(--bone);border-radius:8px;font-size:14px;line-height:1.45}
-#quit{width:100%;margin-top:12px}[hidden]{display:none!important}
+footer{margin-top:10px;font-size:13px}#help{border:0;background:none;padding:6px 3px;margin-left:auto}#help:before{content:'▸ '}
+#guide p{text-align:left;font-size:14px;line-height:1.45}
+[hidden]{display:none!important}
 dialog{color:inherit;background:#000;border:4px solid var(--bone);border-radius:10px;text-align:center;width:min(440px,94vw);padding:22px}dialog::backdrop{background:#000b}
 dialog button{width:100%;margin:5px 0;display:flex;align-items:center;gap:12px;text-align:left;font-weight:700}dialog button .ico{width:58px;border-width:3px}dialog button>span{flex:1}
 h2{font-size:24px;margin:8px 0}p{margin:8px 0;color:#d8cfbe}
@@ -57,14 +57,15 @@ h2{font-size:24px;margin:8px 0}p{margin:8px 0;color:#d8cfbe}
 #more{text-align:center;font-size:12px;color:#b9ae98;margin-top:4px}#log:empty,#acts:empty,#rule:empty,#more:empty{display:none}
 #life{white-space:nowrap}
 /* Objetos */
-.nw{white-space:nowrap}#gear>span{display:flex;align-items:center;gap:5px}#info button span{text-align:center}
+.nw{white-space:nowrap}#gear>span{display:flex;align-items:center;gap:5px}#info button span,#guide button span{text-align:center}
 @media(max-width:720px) and (orientation:portrait){#field.lugar.tienda{height:clamp(236px,36svh,400px)}}
 @media(max-height:700px) and (orientation:portrait){#field.pelea{height:clamp(258px,44svh,520px)}#gear .mini{width:28px;height:28px}footer{margin-top:5px}}
+@media(max-height:650px) and (orientation:portrait){#field.pelea,#field.clase{height:clamp(244px,38svh,300px)}#log{min-height:0}}
 .mini{display:inline-block;width:1.45em;height:1.45em;vertical-align:-.36em;background:#000 center/cover;border:1px solid #efe6d3aa;border-radius:4px}
 #gear{display:flex;align-items:center;gap:5px;border:0;padding:2px;background:none;font-size:14px}#gear .mini{width:32px;height:32px;border:2px solid var(--bone);border-radius:6px}#gear .vacio{border:2px dashed #8d8577}#gear b{margin-right:6px;font-weight:400}#gear:hover:not([aria-disabled=true]){background:none}#gear:hover .mini{border-color:#ffd27f}
 #acts.opts button{flex-direction:row;gap:9px;justify-content:flex-start;text-align:left}#acts.opts .ico{width:46px;border-width:2px;border-radius:7px}#acts.opts button:not([data-icon]){justify-content:center;text-align:center}
 .item{display:flex;align-items:center;gap:12px;text-align:left;margin:8px 0;font-weight:700}.item .ico{width:58px;border-width:3px}.item .vacio{border-style:dashed;border-color:#8d8577}.item span{flex:1}.item em{display:block;font-size:12px;font-weight:400;color:#b9ae98}
-#info{max-height:94vh;overflow:auto}#info button{justify-content:center}.llevabas .mini{width:44px;height:44px;margin:0 3px;border:2px solid var(--bone);border-radius:7px}
+#info,#guide{max-height:94vh;max-height:94svh;overflow:auto}#info button,#guide button{justify-content:center}.llevabas .mini{width:44px;height:44px;margin:0 3px;border:2px solid var(--bone);border-radius:7px}
 @media(max-width:720px) and (max-height:700px) and (orientation:portrait){#field.clase,#field.lugar{height:272px}}
 @media(max-width:350px){#acts.opts button{gap:6px;font-size:12px}#acts.opts sub{font-size:11px}#acts.opts .ico{width:34px}strong{font-size:14px}#intent{font-size:13px}#acts.pick button,#acts.kit button{font-size:11px;letter-spacing:-.5px}#acts.pick sub,#acts.kit sub{font-size:11px;letter-spacing:-.5px}.node{width:70px;font-size:11px}}
 /* Pantalla ancha: escena a la izquierda, controles a la derecha */
@@ -82,16 +83,15 @@ body:before,body:after{display:none}
 main{width:100%;height:100vh;height:100svh;min-height:300px;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);padding:6px 12px;column-gap:12px}
 h1{font-size:15px}#sound{padding:2px 8px}.data{margin:5px 0;padding:2px;font-size:13px}
 .panel{padding:4px 7px 5px;border-width:2px;width:47%}strong{font-size:14px}.bar{height:8px;margin:4px 0 2px}#intent{font-size:12px;margin-top:3px;padding-top:3px}#power{font-size:14px}
-#log{min-height:0;font-size:13px;padding:0;align-items:center}#acts,#acts.kit{gap:4px}#acts button,#acts.kit button{font-size:11px;gap:2px;letter-spacing:-.5px}#acts.kit sub{font-size:11px;letter-spacing:-.5px}#more{display:none}#gear .mini{width:22px;height:22px}#gear{font-size:12px;padding:0}#acts.opts button{gap:6px}#acts.opts .ico{width:34px}#info{width:min(600px,94vw)}.items{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.item{margin:4px 0}.item .ico{width:42px}.mapa~#more{display:block;font-size:11px;margin-top:2px}.mapa .bar{margin:2px 0}.node{font-size:11px;width:80px;gap:1px}.node .ico{width:34px;border-width:2px}.node.jefe .ico{width:42px}#acts.opts button{padding:4px;border-width:2px}.ico{border-width:3px}#acts .ico{width:min(100%,17svh)}sub,#acts.pick sub{font-size:11px;margin-top:0}
+#log{min-height:0;font-size:13px;padding:0;align-items:center}#acts,#acts.kit{gap:4px}#acts button,#acts.kit button{font-size:11px;gap:2px;letter-spacing:-.5px}#acts.kit sub{font-size:11px;letter-spacing:-.5px}#more{display:none}#gear .mini{width:22px;height:22px}#gear{font-size:12px;padding:0}#acts.opts button{gap:6px}#acts.opts .ico{width:34px}#info,#guide{width:min(600px,94vw)}.items{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.item{margin:4px 0}.item .ico{width:42px}.mapa~#more{display:block;font-size:11px;margin-top:2px}.mapa .bar{margin:2px 0}.node{font-size:11px;width:80px;gap:1px}.node .ico{width:34px;border-width:2px}.node.jefe .ico{width:42px}#acts.opts button{padding:4px;border-width:2px}.ico{border-width:3px}#acts .ico{width:min(100%,17svh)}sub,#acts.pick sub{font-size:11px;margin-top:0}
 #acts.pick button{font-size:11px}
 #go{margin-top:6px;padding:4px}#rule{font-size:11px;margin-top:4px;line-height:1.25}footer{margin-top:4px;font-size:12px}
-details div{max-height:calc(100svh - 50px);overflow:auto;padding:10px;font-size:13px}
 dialog{width:min(600px,94vw);padding:10px 18px}dialog h2{font-size:19px;margin:2px 0}dialog p{margin:3px 0}dialog button{padding:4px 8px;margin:3px 0}dialog button .ico{width:42px}
 }
 @media(orientation:landscape) and (min-width:480px) and (max-width:620px) and (max-height:500px){.panel small{font-size:11px;letter-spacing:-.5px}#power{letter-spacing:0;font-size:12px}#acts button{font-size:11px;letter-spacing:-.7px}#acts.pick button{font-size:10px}#acts.pick sub{font-size:10px}#acts{gap:4px}}
 /* El mapa pide más ancho que la pelea */
 @media(min-width:721px),(orientation:landscape) and (min-width:480px) and (max-height:500px){main:has(.mapa){grid-template-columns:minmax(0,1.9fr) minmax(0,1fr)}}
-@media(orientation:landscape) and (min-width:480px) and (max-height:500px){details div{width:min(520px,90vw)}}
+@media(orientation:landscape) and (min-width:480px) and (max-height:500px){}
 @media(prefers-reduced-motion:reduce){.bar i{transition:none}}
 </style>
 <main><header><h1><span aria-hidden=true>✧</span> Vigilia de sal</h1><button id=sound>Sonido · No</button></header>
@@ -99,8 +99,9 @@ dialog{width:min(600px,94vw);padding:10px 18px}dialog h2{font-size:19px;margin:2
 <div id=field><canvas id=arena role=img></canvas><div id=map role=group aria-label='Mapa del camino'></div>
 <section class=panel id=foeBox><strong id=nameE></strong><div class=bar id=foeBar role=meter aria-label='Vida del rival' aria-valuemin=0><i id=enemyBar></i></div><small id=elife></small><div id=intent role=status></div></section>
 <section class=panel id=heroBox><strong id=nameH></strong><div class=bar id=hpBar role=meter aria-label='Tu vida' aria-valuemin=0><i id=hp></i></div><div class=line><small id=life></small><span id=power role=img></span></div><small id=purse></small></section></div>
-<div id=log role=status></div><div id=acts role=group></div><button id=go>Comenzar la vigilia</button><div id=rule></div><div id=more></div><footer><button id=gear aria-haspopup=dialog></button><details><summary>Cómo jugar</summary><div>Antes de cada guardián hay dos paradas: elegí tu camino en el mapa. Un evento «?» es una emboscada 1 de cada 5 veces, y cada opción muestra su probabilidad. Fuera de combate la vida no baja de 1. En la pelea, cada acción consume un turno: mirá el daño anunciado antes de elegir. Golpe y defensa dan 1 de furia (los cristales ◆), hasta 3; la técnica y el especial la gastan. Si matás al rival, su ataque se cancela. Podés llevar un arma, una armadura y un amuleto: salen de cofres, caídos, eventos, el mercader y algunos guardianes. Tocá sus dibujos, abajo, para ver qué hacen; al cambiar uno, el anterior se vende. El daño anunciado ya descuenta tu armadura. Vida, furia, sal y frascos se conservan. Si caés, volvés al inicio. Usá los botones o las teclas 1 a 5. La partida se guarda sola en este navegador.<button id=quit hidden>Abandonar partida</button></div></details></footer>
+<div id=log role=status></div><div id=acts role=group></div><button id=go>Comenzar la vigilia</button><div id=rule></div><div id=more></div><footer><button id=gear aria-haspopup=dialog></button><button id=help aria-haspopup=dialog>Cómo jugar</button></footer>
 </main><dialog id=modal aria-labelledby=result></dialog><dialog id=info aria-labelledby=llevas></dialog>
+<dialog id=guide aria-labelledby=ayuda><h2 id=ayuda>Cómo jugar</h2><p>Antes de cada guardián hay dos paradas: elegí tu camino en el mapa. Un evento «?» es una emboscada 1 de cada 5 veces, y cada opción muestra su probabilidad. Fuera de combate la vida no baja de 1.</p><p>En la pelea, cada acción consume un turno: mirá el daño anunciado antes de elegir. Golpe y defensa dan 1 de furia (los cristales ◆), hasta 3; la técnica y el especial la gastan. Si matás al rival, su ataque se cancela.</p><p>Podés llevar un arma, una armadura y un amuleto: salen de cofres, caídos, eventos, el mercader y algunos guardianes. Tocá sus dibujos, abajo, para ver qué hacen; al cambiar uno, el anterior se vende. El daño anunciado ya descuenta tu armadura.</p><p>Vida, furia, sal y frascos se conservan. Si caés, volvés al inicio. Usá los botones o las teclas 1 a 5. La partida se guarda sola en este navegador.</p><button id=quit hidden><span>Abandonar partida</span></button><button id=shut autofocus><span>Cerrar</span></button></dialog>
 <script>
 const classes=[
  ['Errante',100,13,21,31],
@@ -110,7 +111,7 @@ const classes=[
  ['Custodia',94,11,22,26]]
 // Las cuatro habilidades de cada clase: golpe, defensa, técnica y especial
 const skills=[
- [['Corte','Golpe firme'],['Muro','Si te atacan, devuelve 4'],['Revancha','Bloquea 16 y devuelve el golpe anunciado'],['Estocada','Bloquea 10 al atacar']],
+ [['Corte','Golpe firme'],['Muro','Si te atacan, devuelve 4'],['Revancha','Bloquea 16 y devuelve el golpe entero'],['Estocada','Bloquea 10 al atacar']],
  [['Rayo','Ignora la armadura'],['Velo','Bloquea el golpe'],['Sello','10 de daño; el rival pega la mitad este turno y el próximo'],['Nova','Ignora la armadura']],
  [['Hachazo','El golpe básico más fuerte'],['Aguante','Si te lastiman, da 1 de furia más'],['Tributo','Perdés 6 de vida; tu próximo golpe suma 12'],['Ejecución','+14 contra rivales a media vida']],
  [['Tajo','+6 si el rival descansa'],['Finta','Bloquea el golpe'],['Veneno','8 de daño y 6 más por turno, 4 turnos'],['Emboscada','Esquiva todo el daño']],
@@ -139,7 +140,7 @@ const SLOTS=['arma','armadura','amuleto']
 const objects=[
  {id:'espada',name:'Espada mellada',note:'+3 golpe',tale:'Pasó por muchas manos. Ninguna la soltó por gusto.',gain:{atk:3},cost:40},
  {id:'guadana',name:'Guadaña de luto',note:'+1 golpe, +7 especial',tale:'Siega lo que ya estaba maduro.',gain:{atk:1,ult:7},cost:40},
- {id:'daga',name:'Daga sedienta',note:'Cura 2 cada vez que herís',tale:'Bebe primero ella. Después, vos.',gain:{drain:2},cost:40},
+ {id:'daga',name:'Daga sedienta',note:'Cura 2 si tu ataque hiere',tale:'Bebe primero ella. Después, vos.',gain:{drain:2},cost:40},
  {id:'maza',name:'Rompesales',note:'+2 golpe, atraviesa 3 de armadura',tale:'Parte costras, cascos y juramentos.',gain:{atk:2,pierce:3},cost:38},
  {id:'cuchilla',name:'Cuchilla del matarife',note:'+5 daño a rivales a media vida',tale:'Sirve para terminar lo empezado.',gain:{finish:5},cost:38},
  {id:'cota',name:'Cota de cal',note:'+4 guardia',tale:'Mil anillos blancos, fríos al tacto.',gain:{def:4},cost:36},
@@ -281,7 +282,10 @@ function travel(s,c){
  if(kind==='pelea'||kind==='duda'&&roll(s,100)<AMBUSH){fight(s,z);return true}
  s.m=2
  if(kind!=='duda')s.v=places.findIndex(p=>p.id===kind)
- if(kind==='mercader'){let list=pool(s),a=list.splice(roll(s,list.length),1)[0];s.q=a*16+(list[roll(s,list.length)]??0)}
+ if(kind==='mercader'){let list=pool(s),a=list.splice(roll(s,list.length),1)[0]
+  // Si quedaba uno solo sin ver, el segundo es cualquiera que no lleves
+  if(!list.length)list=objects.map((_,i)=>i+1).filter(n=>n!==a&&!worn(s).includes(n))
+  s.q=a*16+list[roll(s,list.length)]}
  if(kind==='duda'){
   let first=places.findIndex(p=>p.event),left=places.map((p,i)=>i).filter(i=>i>=first&&!(s.seen>>i&1))
   if(!left.length){s.seen=0;left=places.map((p,i)=>i).filter(i=>i>=first)}
@@ -368,6 +372,7 @@ function restore(text){
  }
  let ok=s.max&&s.h<=s.max&&s.f<=3&&s.m<=2&&s.z<=fallen.length&&s.y<=2&&s.c<=2&&places[s.v]&&s.g&&s.r&&s.g<2147483647&&s.r<2147483647
   &&worn(s).every((n,i)=>!n||objects[n-1]&&slotOf(n)===i)&&s.n<=objects.length&&!(s.n&&!s.m)&&s.q>>4<=objects.length&&s.x<65536
+  &&['atk','ult','def','max'].every(key=>s[key]>=gear(s,key))
  return ok&&s.e<=foe(s).max?s:null
 }
 
@@ -809,6 +814,8 @@ const LABEL={pelea:'Pelea',duda:'Evento',hoguera:'Hoguera',cofre:'Cofre',mercade
 let told=null,shown=0
 // Dibujo chico para acompañar un texto, y texto con el dibujo de cada cosa que nombra
 const mini=name=>'<i class=mini data-icon='+name+'></i>'
+// Un objeto nombrado junto a su dibujo
+const named=n=>mini('obj-'+objects[n-1].id)+' '+objects[n-1].name
 const stock=(name,label)=>'<i class=mini role=img aria-label='+label+' data-icon='+name+'></i>'
 const things={sal:'sal',frasco:'frasco',frascos:'frasco',furia:'furia',objeto:'cofre',arma:'obj-espada'}
 const drawn=text=>text.replace(/(?<![\p{L}])(sal|frascos?|furia|objeto|arma)(?![\p{L}])/gu,word=>'<span class=nw>'+word+' '+mini(things[word])+'</span>')
@@ -1055,9 +1062,9 @@ function draw(msg){
   let old=objects[s[HOLD[slotOf(s.n)]]-1],pay=drawn('+'+SCRAP+' sal'),pick=keep=>()=>{
    if(performance.now()-shown<350)return
    let {n,sold}=take(s,keep);shown=performance.now();save();tone(keep?520:260)
-   draw([keep?'Llevás '+objects[n-1].name+'.':'',sold?'Vendiste '+objects[sold-1].name+': +'+SCRAP+' sal.':''].filter(Boolean).join(' '));first()
+   draw([keep?'Llevás '+named(n)+'.':'',sold?'Vendiste '+named(sold)+': '+pay+'.':''].filter(Boolean).join(' '));first()
   }
-  rich('log',(msg?msg+' ':'')+item.tale);rich('rule',old?'Ahora llevás '+mini('obj-'+old.id)+' '+old.name+': '+old.note[0].toLowerCase()+old.note.slice(1)+'.':'No llevás '+['ningún arma','ninguna armadura','ningún amuleto'][slotOf(s.n)]+'.')
+  rich('log',(msg?msg+' ':'')+item.tale);rich('rule',old?'Ahora llevás '+named(s[HOLD[slotOf(s.n)]])+': '+old.note[0].toLowerCase()+old.note.slice(1)+'.':'No llevás '+['ningún arma','ninguna armadura','ningún amuleto'][slotOf(s.n)]+'.')
   actions([[old?'Cambiar':'Equipar',item.note+(old?'<br>El otro se vende: '+pay:''),pick(true),false,'obj-'+item.id],['Vender',pay,pick(false),false,'sal']],'opts')
  }
  if(mode==='pelea'){
@@ -1089,7 +1096,7 @@ function decide(i){
  told={id,...out};result={};draw();first()
 }
 $('go').onclick=()=>{s=start(s.k,luck());choosing=false;save();draw();first();tone(440)}
-$('quit').onclick=()=>{if(!busy&&confirm('¿Abandonar esta partida y volver a elegir clase?')){$('quit').closest('details').open=false;reset()}}
+$('quit').onclick=()=>{if(!busy&&confirm('¿Abandonar esta partida y volver a elegir clase?')){$('guide').close();reset()}}
 function act(i){
  if(busy||view()!=='pelea')return
  let name=skills[s.k][i]?.[0],r=play(s,i);if(!r)return
@@ -1099,27 +1106,32 @@ function act(i){
  setTimeout(()=>{busy=false;if(!s.h||!s.e)end();else draw(msg)},690)
 }
 function end(){
+ $('info').close();$('guide').close()
  let m=$('modal'),win=s.h&&!s.z&&s.l===9,rival=foe(s).name
  m.innerHTML='<small>Nivel '+(s.l+1)+' / 10 · '+s.total+' turnos</small><h2 id=result>'+(!s.h?'La sal te reclama':win?'Rompiste el eclipse':s.z?'Caído vencido':'Guardián vencido')+'</h2><p>'+(!s.h?'Caíste ante '+rival+'.':win?'La marea abandona la abadía. Sobreviviste con '+s.h+' de vida.':s.z?'Te quedan '+s.h+' de vida. Todavía lleva su bolsa encima.':'Te quedan '+s.h+' de vida. Juntás '+drawn(20+gear(s,'coin')+' de sal')+(GIFT.includes(s.l)?' y dejó '+drawn('un objeto'):'')+'. Próxima parada · '+levels[s.l+1][0])+'</p>'+((!s.h||win)&&worn(s).some(n=>n)?'<p class=llevabas>Llevabas<br>'+worn(s).filter(n=>n).map(n=>'<i class=mini role=img aria-label="'+objects[n-1].name+'" data-icon=obj-'+objects[n-1].id+'></i>').join('')+'</p>':'')
  // Los toques apurados del final de la pelea no eligen nada
- let calmly=fn=>()=>{let now=performance.now();if(now-opened<600){opened=now;return}let msg=fn();save();m.close();draw(msg);first()}
+ let calmly=fn=>()=>{let now=performance.now();if(now-opened<600){opened=now;return}let msg=fn();shown=now;save();m.close();draw(msg);first()}
  if(!s.h||win)button('Nueva partida','Volver a elegir clase',()=>{m.close();reset()},'modal')
  else if(s.z)button('Revisar sus cosas',drawn(16+gear(s,'coin')+' a '+(28+gear(s,'coin'))+' de sal<br>25% un frasco<br>30% un objeto'),calmly(()=>{let {salt,flask}=loot(s);return drawn('Juntaste '+salt+' de sal'+(flask?' y un frasco.':'.'))+(s.n?' Y llevaba esto.':'')}),'modal','cofre')
  else [['Filo de bronce','+2 golpe, +4 especial, cura 18'],['Voto de hierro','+3 guardia, +7 vida máxima, cura 18'],['Manantial','Cura 42 y repone un frasco']].forEach(([a,b],i)=>button(a,drawn(b),calmly(()=>{advance(s,i);return s.n?'El guardián dejó algo.':''}),'modal',['corte','guardia','frasco'][i]))
  dress();m.showModal();opened=performance.now()
 }
+// Abre una ventana desde arriba, aunque el foco vaya a un botón del final
+function pop(m){m.showModal();m.scrollTop=0}
+$('help').onclick=()=>pop($('guide'))
+$('shut').onclick=()=>$('guide').close()
 // Lo que llevás, con sus dibujos
 $('gear').onclick=()=>{
  let row=(icon,name,note,tale='')=>'<div class=item>'+(icon?'<i class=ico data-icon='+icon+'></i>':'<i class="ico vacio"></i>')+'<span>'+name+'<sub>'+note+'</sub>'+(tale&&'<em>'+tale+'</em>')+'</span></div>',m=$('info')
  m.innerHTML='<h2 id=llevas>Lo que llevás</h2><div class=items>'+worn(s).map((n,i)=>{let o=objects[n-1];return o?row('obj-'+o.id,o.name,SPACE[i]+' · '+o.note,o.tale):row('',SPACE[i],'Espacio libre')}).join('')+row('sal','Sal: '+s.o,'Para comprarle al mercader')+row('frasco','Frascos: '+s.p,'Cada uno cura '+(36+gear(s,'dose')))+'</div>'
- button('Cerrar','',()=>m.close(),'info');dress();m.showModal()
+ button('Cerrar','',()=>m.close(),'info');dress();pop(m)
 }
 $('modal').oncancel=e=>e.preventDefault()
 // Si el navegador fuerza el cierre con Escape, la elección sigue pendiente
 $('modal').onclose=()=>{if(!choosing&&(!s.h||!s.e))$('modal').showModal()}
 document.onkeydown=e=>{
  if(e.repeat&&(e.key==='Enter'||e.key===' '))e.preventDefault()
- if(e.repeat||e.ctrlKey||e.altKey||e.metaKey||!/^[1-5]$/.test(e.key)||$('info').open)return
+ if(e.repeat||e.ctrlKey||e.altKey||e.metaKey||!/^[1-5]$/.test(e.key)||$('info').open||$('guide').open)return
  // La espera evita elegir recompensa con una tecla apretada durante el combate
  if($('modal').open){if(performance.now()-opened>600)$('modal').querySelectorAll('button')[e.key-1]?.click()}
  else (view()==='mapa'?$('map').querySelectorAll('button:not([aria-disabled=true])'):$('acts').children)[e.key-1]?.click()
