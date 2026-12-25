@@ -1,6 +1,6 @@
 const fs=require('fs'),assert=require('node:assert')
 const src=fs.readFileSync(__dirname+'/index.html','utf8').split('<script>')[1].split('const $=')[0]
-const {classes,levels,start,intent,guard,play,advance,restore,model}=new Function(src+';return {classes,levels,start,intent,guard,play,advance,restore,model}')()
+const {classes,levels,start,intent,guard,play,advance,restore,heroes,bosses,SHEET,figure}=new Function(src+';return {classes,levels,start,intent,guard,play,advance,restore,heroes,bosses,SHEET,figure}')()
 
 let failed=0
 function test(name,fn){
@@ -18,7 +18,6 @@ for(let k=0;k<5;k++)test('Victoria completa · '+classes[k][0],()=>{
  let s=start(k)
  for(let l=0;l<10;l++){
   assert.equal(s.l,l)
-  assert(model(k,false,l).length>100&&model(k,true,l).length>100)
   for(let j=0;j<100&&s.h&&s.e;j++){
    let {d,armor}=intent(s)
    let i=s.e<=s.atk-armor?0:s.f>=2&&s.e<=s.ult-armor?2:s.h<=s.max-36&&s.p&&d<9?3:s.k===3&&s.f>=2&&d>=14?2:d>=19?1:s.f>=2?2:0
@@ -34,18 +33,29 @@ test('Derrota',()=>{
  assert.equal(s.h,0);assert(!play(s,CORTE))
 })
 
-test('Modelos · 15 figuras distintas, sin coordenadas rotas y dentro de la escena',()=>{
+// Canvas simulado: anota cada orden de dibujo y rechaza coordenadas rotas
+function recorder(){
+ let log=[],check=(name,args)=>{for(let a of args)if(typeof a==='number')assert(Number.isFinite(a),name+' recibió '+a);log.push(name+args.filter(a=>typeof a!=='object').join())}
+ let gradient={addColorStop(at,color){check('addColorStop',[at]);assert.match(color,/^#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i)}}
+ let make=()=>new Proxy({},{get:(o,name)=>name in o?o[name]:(...args)=>{check(String(name),args);return gradient},set(o,name,value){assert(typeof value!=='string'||!/undefined|NaN/.test(value),String(name)+': '+value);o[name]=value;return true}})
+ global.Path2D=function(){return make()}
+ return {log,ctx:make()}
+}
+test('Figuras · hay una por clase y por guardián, distintas y con pose de ataque',()=>{
+ assert.equal(heroes.length,classes.length);assert.equal(bosses.length,levels.length)
  let seen=new Set()
- for(let i=0;i<15;i++){
-  let faces=i<5?model(i,false,0):model(0,true,i-5),name=i<5?classes[i][0]:levels[i-5][1]
-  assert(faces.length<900,name+': demasiadas caras')
-  for(let [color,points] of faces){
-   assert.match(color,/^[0-9a-f]{6}$/,name);assert(points.length>2,name)
-   for(let [x,y,z] of points)assert(Math.abs(x)<1.6&&y>-.15&&y<3.2&&Math.abs(z)<2.2,name+': '+[x,y,z])
-  }
-  seen.add(JSON.stringify(faces))
+ for(let name of [...heroes,...bosses])for(let pose of [0,1]){
+  let {log,ctx}=recorder();figure(name,ctx,pose)
+  assert(log.length>500,name+': dibujo incompleto')
+  assert.equal(log.filter(x=>x.startsWith('save')).length,log.filter(x=>x.startsWith('restore')).length,name+': save sin restore')
+  seen.add(log.join())
  }
- assert.equal(seen.size,15)
+ for(let name of ['corte','guardia','frasco',...classes.flatMap((_,i)=>['ult'+i,'ult'+i+'fondo']),'piedras','ojiva','eclipse']){
+  let {log,ctx}=recorder();figure(name,ctx,0,'#89aabd')
+  assert(log.length>3,name+': dibujo vacío');seen.add(log.join())
+ }
+ // Los cinco fondos de retrato son el mismo dibujo en otro color
+ assert.equal(seen.size,42)
 })
 
 // Acciones comunes
