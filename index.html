@@ -16,13 +16,13 @@ dialog{color:inherit;background:#10141bf7;border:1px solid #aa8a59;text-align:ce
 #acts .sel,#go{background:#392c20;border-color:#efbf75;color:#ffdda3}
 #go{width:100%;margin-top:12px;letter-spacing:1px;font-size:18px}
 #rule{text-align:center;font:13px/1.4 Arial;color:#ccb890;margin-top:10px}
-#intent{bottom:2%}details{z-index:5}
+#quit{width:100%;margin-top:12px}#quit[hidden]{display:none}#intent{bottom:2%}details{z-index:5}
 @media(max-width:720px){#field{aspect-ratio:1.39}#acts.pick{grid-template-columns:repeat(6,1fr);gap:5px}#acts.pick button{grid-column:span 2;font-size:15px;padding:3px}#acts.pick button:nth-child(n+4){grid-column:span 3}#acts.pick sub{font-size:11px}#intent{font-size:11px}#log{min-height:43px}}
 </style>
 <main><header><h1><span>✧</span> Vigilia de sal</h1><small id=place></small><button id=sound>Sonido · No</button></header>
 <div id=stats><section><div class=line><strong id=nameH>El Errante</strong><small id=life></small></div><div class=bar><i id=hp></i></div></section><small id=turn></small><section><div class=line><small id=elife></small><strong id=nameE></strong></div><div class=bar><i id=enemyBar></i></div></section></div>
 <div id=field><canvas id=arena></canvas><div id=intent></div></div>
-<div id=log role=status></div><div id=acts></div><button id=go>Comenzar la vigilia</button><div id=rule></div><footer><span>Furia <span id=power></span></span><span id=gear></span><details><summary>Cómo jugar</summary><div>Derrotá a los diez guardianes. Cada acción consume un turno. Mirá el daño anunciado antes de elegir. Corte y Guardia generan 1 de furia, hasta 3. Tu especial consume 2. Si matás al rival, su ataque se cancela. La vida y los frascos se conservan entre duelos. Si caés, volvés al inicio. Usá los botones o las teclas 1 a 4.</div></details></footer>
+<div id=log role=status></div><div id=acts></div><button id=go>Comenzar la vigilia</button><div id=rule></div><footer><span>Furia <span id=power></span></span><span id=gear></span><details><summary>Cómo jugar</summary><div>Derrotá a los diez guardianes. Cada acción consume un turno. Mirá el daño anunciado antes de elegir. Corte y Guardia generan 1 de furia, hasta 3. Tu especial consume 2. Si matás al rival, su ataque se cancela. La vida y los frascos se conservan entre duelos. Si caés, volvés al inicio. Usá los botones o las teclas 1 a 4. La partida se guarda sola en este navegador.<button id=quit hidden>Abandonar partida</button></div></details></footer>
 </main><dialog id=modal></dialog>
 <script>
 const classes=[
@@ -50,10 +50,13 @@ function intent(s){
  let {l,t,e}=s,a=levels[l][3][t%4],half=e<=levels[l][2]/2
  return {d:a+(l===2&&a?2*Math.floor(t/4):l===5&&half&&a?5:l===9&&half?6:0),armor:l===1?3:l===6&&!(t%2)?6:0}
 }
+// Un golpe brutal se anuncia con ese nombre y es el que atraviesa guardia en la Forja
+const brutal=d=>d>=20
+const guard=(s,d)=>Math.max(0,s.def-(s.l===7&&brutal(d)?6:0))
 function play(s,i){
  if(!s.h||!s.e||i===2&&s.f<2||i===3&&(!s.p||s.h===s.max))return
  let {d,armor}=intent(s),{l,k}=s,M=levels[l][2],u=i===2
- let block=i===1?Math.max(0,s.def-(l===7&&d>=30?6:0)):u&&k===0?10:u&&k===3?d:0
+ let block=i===1?guard(s,d):u&&k===0?10:u&&k===3?d:0
  let hit=Math.max(0,(i===0?s.atk:u?s.ult+(k===2&&s.e<=M/2?14:0):0)-(u&&k===1?0:armor))
  let cure=Math.min(s.max-s.h,i===3?36:u&&k===4?14:0)
  s.h+=cure;s.e=Math.max(0,s.e-hit)
@@ -71,6 +74,18 @@ function advance(s,i){
  if(i===1){s.def+=3;s.max+=7}
  if(i===2)s.p++
  s.h=Math.min(s.max,s.h+(i===2?42:18));s.e=levels[++s.l][2];s.t=0
+}
+// Devuelve la partida guardada, o null si falta o no es válida
+function restore(text){
+ let v
+ try{v=JSON.parse(text)}catch{return null}
+ if(!v||typeof v!=='object'||!classes[v.k]||!levels[v.l])return null
+ let s={}
+ for(let key of Object.keys(start(0))){
+  if(!Number.isSafeInteger(v[key])||v[key]<0)return null
+  s[key]=v[key]
+ }
+ return s.max&&s.h<=s.max&&s.e<=levels[s.l][2]&&s.f<=3?s:null
 }
 
 // Solids in local XYZ coordinates, Y up
@@ -139,6 +154,11 @@ function model(k,boss,l){
 const $=id=>document.getElementById(id), put=(id,t)=>$(id).textContent=t
 const canvas=$('arena'),ctx=canvas.getContext('2d')
 let s=start(0),choosing=true,busy=false,yaw=0,drag,anim=-2000,action=0,result={},meshes,on=false,audio
+const KEY='vigilia-de-sal'
+// El navegador puede bloquear el almacenamiento: el juego sigue, sin guardar
+function save(){try{choosing?localStorage.removeItem(KEY):localStorage.setItem(KEY,JSON.stringify(s))}catch{}}
+function load(){try{return restore(localStorage.getItem(KEY))}catch{return null}}
+function reset(){s=start(s.k);choosing=true;result={};save();rebuild();draw()}
 function rebuild(){meshes=[model(s.k,false,s.l),model(0,true,s.l)]}
 function tone(f){if(!on)return;let a=audio.createOscillator(),g=audio.createGain();a.type='triangle';a.frequency.value=f;a.frequency.exponentialRampToValueAtTime(f/2,audio.currentTime+.22);g.gain.value=.21;g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.35);a.connect(g).connect(audio.destination);a.start();a.stop(audio.currentTime+.36)}
 $('sound').onclick=()=>{audio??=new AudioContext();audio.resume();on=!on;put('sound','Sonido · '+(on?'Sí':'No'));tone(330)}
@@ -212,19 +232,20 @@ function draw(msg){
  put('nameH',name);put('nameE',enemy);put('life',s.h+' / '+s.max);put('elife',s.e+' / '+max)
  $('hp').style.width=s.h/s.max*100+'%';$('enemyBar').style.width=s.e/max*100+'%'
  put('turn',choosing?'VS':'Turno '+(s.t+1));put('power','◆'.repeat(s.f)+'◇'.repeat(3-s.f))
- put('intent',choosing?'Arrastrá para girar la cámara':!s.e?'Victoria':!s.h?'Has caído':(d?(d>=20?'Golpe brutal':'Ataque')+' · '+d+' daño':'Reposo')+(armor?' · Armadura '+armor:''))
+ put('intent',choosing?'Arrastrá para girar la cámara':!s.e?'Victoria':!s.h?'Has caído':(d?(brutal(d)?'Golpe brutal':'Ataque')+' · '+d+' daño':'Reposo')+(armor?' · Armadura '+armor:''))
  put('log',choosing?skill+' · '+bonus:msg||hint)
  put('gear',choosing?'10 guardianes':'Frascos × '+s.p)
  $('acts').replaceChildren();$('acts').className=choosing?'pick':''
- $('go').hidden=!choosing;put('rule',choosing?'':hint+'  '+skill+' · '+bonus)
+ $('go').hidden=!choosing;$('quit').hidden=choosing;put('rule',choosing?'':hint+'  '+skill+' · '+bonus)
  if(choosing){classes.forEach(([n,h,a,b],i)=>button(n,h+' vida · '+a+' daño',()=>{s=start(i);rebuild();draw()},false).className=i===s.k?'sel':'');return}
- ;[['Corte',s.atk+' daño · +1 furia'],['Guardia','Bloquea '+(s.def-(s.l===7&&d>=30?6:0))+' · +1 furia'],[skill,(s.ult+(s.k===2&&s.e<=max/2?14:0))+' daño · −2 furia',s.f<2],['Frasco ×'+s.p,'Cura 36 de vida',!s.p||s.h===s.max]].forEach(([a,b,z],i)=>button(a,b,()=>act(i),busy||!!z))
+ ;[['Corte',s.atk+' daño · +1 furia'],['Guardia','Bloquea '+guard(s,d)+' · +1 furia'],[skill,(s.ult+(s.k===2&&s.e<=max/2?14:0))+' daño · −2 furia',s.f<2],['Frasco ×'+s.p,'Cura 36 de vida',!s.p||s.h===s.max]].forEach(([a,b,z],i)=>button(a,b,()=>act(i),busy||!!z))
 }
-$('go').onclick=()=>{choosing=false;yaw=0;draw();tone(440)}
+$('go').onclick=()=>{choosing=false;yaw=0;save();draw();tone(440)}
+$('quit').onclick=()=>{if(!busy&&confirm('¿Abandonar esta partida y volver a elegir clase?')){$('quit').closest('details').open=false;reset()}}
 function act(i){
  if(busy||choosing)return
  result=play(s,i);if(!result)return
- busy=true;anim=performance.now();tone([180,110,85,520][i])
+ save();busy=true;anim=performance.now();tone([180,110,85,520][i])
  let {hit,loss,cure,regen}=result,msg=(hit?'Causaste '+hit+' de daño. ':i===1?'Guardia. ':'')+(cure?'Curaste '+cure+'. ':'')+'Recibiste '+loss+'.'+(regen?' El rival recuperó '+regen+'.':'')
  draw(msg)
  setTimeout(()=>{busy=false;if(!s.h||!s.e)end();else draw(msg)},690)
@@ -232,11 +253,16 @@ function act(i){
 function end(){
  let m=$('modal'),win=s.h&&s.l===9
  m.innerHTML='<small>Nivel '+(s.l+1)+' / 10 · '+s.total+' turnos</small><h2>'+(!s.h?'La sal te reclama':win?'Rompiste el eclipse':'Guardián vencido')+'</h2><p>'+(!s.h?'Caíste ante '+levels[s.l][1]+'.':win?'La marea abandona la abadía. Sobreviviste con '+s.h+' de vida.':'Te quedan '+s.h+' de vida. Próxima parada · '+levels[s.l+1][0])+'</p>'
- if(!s.h||win)button('Nueva partida','Volver a elegir clase',()=>{m.close();s=start(s.k);choosing=true;rebuild();draw()},false,'modal')
- else [['Filo de bronce','+2 corte, +4 especial, cura 18'],['Voto de hierro','+3 guardia, +7 vida máxima, cura 18'],['Manantial','Cura 42 y repone un frasco']].forEach(([a,b],i)=>button(a,b,()=>{advance(s,i);m.close();rebuild();draw()},false,'modal'))
+ if(!s.h||win)button('Nueva partida','Volver a elegir clase',()=>{m.close();reset()},false,'modal')
+ else [['Filo de bronce','+2 corte, +4 especial, cura 18'],['Voto de hierro','+3 guardia, +7 vida máxima, cura 18'],['Manantial','Cura 42 y repone un frasco']].forEach(([a,b],i)=>button(a,b,()=>{advance(s,i);save();m.close();rebuild();draw()},false,'modal'))
  m.showModal()
 }
 $('modal').oncancel=e=>e.preventDefault()
+// Si el navegador fuerza el cierre con Escape, la elección sigue pendiente
+$('modal').onclose=()=>{if(!choosing&&(!s.h||!s.e))$('modal').showModal()}
 document.onkeydown=e=>{if(!e.repeat&&!$('modal').open&&/^[1-5]$/.test(e.key))$('acts').children[e.key-1]?.click()}
+let saved=load()
+if(saved){s=saved;choosing=false}
 rebuild();draw();requestAnimationFrame(frame)
+if(saved&&(!s.h||!s.e))end()
 </script></html>
