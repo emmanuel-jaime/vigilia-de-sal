@@ -8,6 +8,8 @@ También podés descargar index.html y abrirlo sin conexión. Elegí una clase, 
 
 La escena se construye con geometría tridimensional procedural, proyección en perspectiva y sombreado por cara. No requiere dependencias externas para jugar.
 
+Se puede jugar entero con teclado y lector de pantalla. Si el sistema tiene activada la opción de reducir movimiento, la escena queda quieta.
+
 ## Desarrollo
 
 El archivo Vigilia.blend contiene las cinco clases y los diez guardianes en tres filas para editar en Blender. Es una copia de las mallas del juego. Modificar esta copia no cambia automáticamente los modelos procedurales de index.html.
