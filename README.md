@@ -14,4 +14,4 @@ Se puede jugar entero con teclado y lector de pantalla. Si el sistema tiene acti
 
 El archivo Vigilia.blend contiene las cinco clases y los diez guardianes en tres filas para editar en Blender. Es una copia de las mallas del juego. Modificar esta copia no cambia automáticamente los modelos procedurales de index.html.
 
-Para comprobar las rutas de victoria y derrota, las habilidades de clases y guardianes, las recompensas y el guardado en una instalación de Node.js, ejecutá `node test.cjs`.
+Para comprobar las rutas de victoria y derrota, las habilidades de clases y guardianes, las recompensas y el guardado en una instalación de Node.js, ejecutá `node test.cjs`. GitHub también las corre solo con cada cambio.
