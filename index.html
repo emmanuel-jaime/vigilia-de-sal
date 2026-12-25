@@ -1,6 +1,6 @@
 <!doctype html><html lang=es><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Vigilia de sal</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#212632,#080b10 75%);color:#efe6d3;font:16px Georgia,serif;min-height:100svh;display:grid;place-items:center}main{width:min(100%,1060px);padding:12px 20px 22px}header,.line,footer{display:flex;align-items:center;justify-content:space-between;gap:8px}header{padding:7px 0 17px;border-bottom:1px solid #78644777}h1{font-size:21px;letter-spacing:4px;font-weight:400;margin:0;text-transform:uppercase}h1 span,b,small{color:#e0bb7a}small,footer,em{font:11px Arial;letter-spacing:1.7px;text-transform:uppercase}button{color:inherit;cursor:pointer;font:inherit;background:#171b21;border:1px solid #685840;border-radius:3px;padding:10px;touch-action:manipulation}button:hover:enabled,button:focus-visible{background:#322c27;border-color:#edc078}button:disabled{opacity:.45;cursor:default}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#212632,#080b10 75%);color:#efe6d3;font:16px Georgia,serif;min-height:100svh;display:grid;place-items:center}main{width:min(100%,1060px);padding:12px 20px 22px}header,.line,footer{display:flex;align-items:center;justify-content:space-between;gap:8px}header{padding:7px 0 17px;border-bottom:1px solid #78644777}h1{font-size:21px;letter-spacing:4px;font-weight:400;margin:0;text-transform:uppercase}h1 span,b,small{color:#e0bb7a}small,footer,em{font:11px Arial;letter-spacing:1.7px;text-transform:uppercase}button{color:inherit;cursor:pointer;font:inherit;background:#171b21;border:1px solid #685840;border-radius:3px;padding:10px;touch-action:manipulation}button:hover:not([aria-disabled=true]),button:focus-visible{background:#322c27;border-color:#edc078}button:focus-visible,summary:focus-visible{outline:2px solid #ffdda3;outline-offset:2px}button[aria-disabled=true]{color:#efe6d373;border-color:#68584073;cursor:default}button[aria-disabled=true] sub{color:inherit}
 #sound{border:0;background:none;color:#d9bd8f;font:13px Arial}#stats{display:grid;grid-template-columns:1fr 20% 1fr;align-items:center;padding:16px 0}strong{font-weight:400;font-size:20px}.bar{background:#37252b;height:8px;margin-top:8px;outline:1px solid #ffffff12}.bar i{height:100%;background:linear-gradient(90deg,#862c35,#e4614e);display:block;transition:width .25s}#enemyBar{float:right;background:linear-gradient(90deg,#e4614e,#862c35)}#turn{text-align:center}
 #field{isolation:isolate;position:relative;overflow:hidden;aspect-ratio:2.5;border:1px solid #78644788;background:#111824}img{position:absolute;pointer-events:none}#bg{width:100%;height:100%}#hero{width:31.33%;left:8%;bottom:7%}#foe{width:35%;right:6%;bottom:6%}#field:after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 46%,#03071066),linear-gradient(transparent 78%,#080b12dc);pointer-events:none}
 #intent{position:absolute;bottom:4%;left:50%;transform:translateX(-50%);font:14px Arial;white-space:nowrap;background:#100e12ee;border:1px solid #96624b;color:#ffc79f;padding:8px 18px;z-index:2}
@@ -18,12 +18,13 @@ dialog{color:inherit;background:#10141bf7;border:1px solid #aa8a59;text-align:ce
 #rule{text-align:center;font:13px/1.4 Arial;color:#ccb890;margin-top:10px}
 #quit{width:100%;margin-top:12px}#quit[hidden]{display:none}#intent{bottom:2%}details{z-index:5}
 @media(max-width:720px){#field{aspect-ratio:1.39}#acts.pick{grid-template-columns:repeat(6,1fr);gap:5px}#acts.pick button{grid-column:span 2;font-size:15px;padding:3px}#acts.pick button:nth-child(n+4){grid-column:span 3}#acts.pick sub{font-size:11px}#intent{font-size:11px}#log{min-height:43px}}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
 </style>
-<main><header><h1><span>✧</span> Vigilia de sal</h1><small id=place></small><button id=sound>Sonido · No</button></header>
-<div id=stats><section><div class=line><strong id=nameH>El Errante</strong><small id=life></small></div><div class=bar><i id=hp></i></div></section><small id=turn></small><section><div class=line><small id=elife></small><strong id=nameE></strong></div><div class=bar><i id=enemyBar></i></div></section></div>
-<div id=field><canvas id=arena></canvas><div id=intent></div></div>
-<div id=log role=status></div><div id=acts></div><button id=go>Comenzar la vigilia</button><div id=rule></div><footer><span>Furia <span id=power></span></span><span id=gear></span><details><summary>Cómo jugar</summary><div>Derrotá a los diez guardianes. Cada acción consume un turno. Mirá el daño anunciado antes de elegir. Corte y Guardia generan 1 de furia, hasta 3. Tu especial consume 2. Si matás al rival, su ataque se cancela. La vida y los frascos se conservan entre duelos. Si caés, volvés al inicio. Usá los botones o las teclas 1 a 4. La partida se guarda sola en este navegador.<button id=quit hidden>Abandonar partida</button></div></details></footer>
-</main><dialog id=modal></dialog>
+<main><header><h1><span aria-hidden=true>✧</span> Vigilia de sal</h1><small id=place></small><button id=sound>Sonido · No</button></header>
+<div id=stats><section><div class=line><strong id=nameH>El Errante</strong><small id=life></small></div><div class=bar id=hpBar role=meter aria-label='Tu vida' aria-valuemin=0><i id=hp></i></div></section><small id=turn></small><section><div class=line><small id=elife></small><strong id=nameE></strong></div><div class=bar id=foeBar role=meter aria-label='Vida del rival' aria-valuemin=0><i id=enemyBar></i></div></section></div>
+<div id=field><canvas id=arena role=img></canvas><div id=intent role=status></div></div>
+<div id=log role=status></div><div id=acts role=group></div><button id=go>Comenzar la vigilia</button><div id=rule></div><footer><span>Furia <span id=power role=img></span></span><span id=gear></span><details><summary>Cómo jugar</summary><div>Derrotá a los diez guardianes. Cada acción consume un turno. Mirá el daño anunciado antes de elegir. Corte y Guardia generan 1 de furia, hasta 3. Tu especial consume 2. Si matás al rival, su ataque se cancela. La vida y los frascos se conservan entre duelos. Si caés, volvés al inicio. Usá los botones o las teclas 1 a 4; con 1 a 3 elegís la recompensa. La partida se guarda sola en este navegador.<button id=quit hidden>Abandonar partida</button></div></details></footer>
+</main><dialog id=modal aria-labelledby=result></dialog>
 <script>
 const classes=[
  ['Errante',100,13,21,31,'Estocada','Bloquea 10 al atacar','ba3041'],
@@ -151,14 +152,18 @@ function model(k,boss,l){
  return faces
 }
 
-const $=id=>document.getElementById(id), put=(id,t)=>$(id).textContent=t
+const $=id=>document.getElementById(id), put=(id,t)=>{if($(id).textContent!==t)$(id).textContent=t}
+const calm=matchMedia('(prefers-reduced-motion:reduce)')
+function meter(id,name,now,max){
+ let el=$(id);el.setAttribute('aria-label','Vida de '+name);el.setAttribute('aria-valuemax',max);el.setAttribute('aria-valuenow',now);el.setAttribute('aria-valuetext',now+' de '+max)
+}
 const canvas=$('arena'),ctx=canvas.getContext('2d')
-let s=start(0),choosing=true,busy=false,yaw=0,drag,anim=-2000,action=0,result={},meshes,on=false,audio
+let s=start(0),choosing=true,busy=false,opened=0,yaw=0,drag,anim=-2000,action=0,result={},meshes,on=false,audio
 const KEY='vigilia-de-sal'
 // El navegador puede bloquear el almacenamiento: el juego sigue, sin guardar
 function save(){try{choosing?localStorage.removeItem(KEY):localStorage.setItem(KEY,JSON.stringify(s))}catch{}}
 function load(){try{return restore(localStorage.getItem(KEY))}catch{return null}}
-function reset(){s=start(s.k);choosing=true;result={};save();rebuild();draw()}
+function reset(){s=start(s.k);choosing=true;result={};save();rebuild();draw();$('acts').children[s.k].focus()}
 function rebuild(){meshes=[model(s.k,false,s.l),model(0,true,s.l)]}
 function tone(f){if(!on)return;let a=audio.createOscillator(),g=audio.createGain();a.type='triangle';a.frequency.value=f;a.frequency.exponentialRampToValueAtTime(f/2,audio.currentTime+.22);g.gain.value=.21;g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.35);a.connect(g).connect(audio.destination);a.start();a.stop(audio.currentTime+.36)}
 $('sound').onclick=()=>{audio??=new AudioContext();audio.resume();on=!on;put('sound','Sonido · '+(on?'Sí':'No'));tone(330)}
@@ -174,7 +179,7 @@ function frame(now){
  let W=canvas.clientWidth,H=canvas.clientHeight,D=Math.min(2,devicePixelRatio||1)
  if(!W||!H)return
  if(canvas.width!==Math.round(W*D)||canvas.height!==Math.round(H*D)){canvas.width=Math.round(W*D);canvas.height=Math.round(H*D)}
- let c=ctx,L=s.l,A='#'+levels[L][4],t=now/1000,q=(now-anim)/680,rot=yaw+.04*sin(t*.6),F=Math.min(W*1.29,H*2.12)
+ let c=ctx,L=s.l,A='#'+levels[L][4],t=calm.matches?0:now/1000,q=(now-anim)/680,rot=yaw+.04*sin(t*.6),F=Math.min(W*1.29,H*2.12)
  c.setTransform(D,0,0,D,0,0)
  let sky=c.createLinearGradient(0,0,0,H*.78);sky.addColorStop(0,'#080c19');sky.addColorStop(.86,A);sky.addColorStop(1,'#202033');c.fillStyle=sky;c.fillRect(0,0,W,H)
  let mx=W*(.5+rot*.22),my=H*.31,R=Math.min(H*.19,W*.11)
@@ -203,10 +208,10 @@ function frame(now){
  let queue=[]
  for(let i=0;i<2;i++){
  let side=i?-1:1,u=q*2-i,move=u>0&&u<1?sin(PI*u):0
- if(i&&!s.e||!i&&!result.hit)move=0
+ if(calm.matches||i&&!s.e||!i&&!result.hit)move=0
  let size=i?1.07+L*.016:1,angle=side*(1.01+move*.48),X=side*(-2.18+move*2.35),shadow=project(X,0,0)
  disk(...shadow.slice(0,2),F/shadow[2]*.96,'#05051299',.25)
- let flash=i?result.hit&&q>.19&&q<.33:result.loss&&q>.71&&q<.85
+ let flash=!calm.matches&&(i?result.hit&&q>.19&&q<.33:result.loss&&q>.71&&q<.85)
  for(let [hex,face] of meshes[i]){
  let pts=face.map(([x,y,z])=>project(X+size*(x*cos(angle)+z*sin(angle)),size*y*(1+.009*sin(2*t+i)),size*(z*cos(angle)-x*sin(angle))))
  let [a,b,d]=pts,dx=b[0]-a[0],dy=b[1]-a[1],ex=d[0]-a[0],ey=d[1]-a[1]
@@ -221,26 +226,42 @@ function frame(now){
  queue.sort((a,b)=>b[0]-a[0])
  for(let [,pts,col] of queue){poly(pts,col);c.lineWidth=.46;c.strokeStyle=col;c.stroke()}
  for(let j=0;j<55;j++)disk(W*(.5+.5*sin(j*89+.02*t)),H*(1-(t*.08+j*.093)%1),j%3?.8:1.45,'#ffca82ac')
- if(q<1){c.font='bold 22px Georgia';c.textAlign='center';for(let i=0;i<2;i++){let n=i?result.hit:result.loss;if(n&&q>i*-.5+.52){c.fillStyle='#ffe1ae';c.fillText('−'+n,project(i?2:-2,0,0)[0],H*(.34-.2*q))}}}
+ if(q<1){c.font='bold 22px Georgia';c.textAlign='center';for(let i=0;i<2;i++){let n=i?result.hit:result.loss;if(n&&q>i*-.5+.52){c.fillStyle='#ffe1ae';c.fillText('−'+n,project(i?2:-2,0,0)[0],H*(calm.matches?.2:.34-.2*q))}}}
 }
-function button(title,info,fn,disabled=false,parent='acts'){
- let el=document.createElement('button');el.innerHTML='<span>'+title+'<sub>'+info+'</sub></span>';el.disabled=disabled;el.onclick=fn;$(parent).append(el);return el
+// Un botón no disponible sigue recibiendo el foco: así se puede leer y no se pierde el lugar
+function fill(el,title,info,fn,off=false){
+ el.innerHTML='<span>'+title+'<sub>'+info+'</sub></span>';el.setAttribute('aria-disabled',off);el.onclick=()=>{if(!off)fn()}
+}
+function button(title,info,fn,parent){
+ let el=document.createElement('button');fill(el,title,info,fn);$(parent).append(el)
+}
+// Reutiliza los botones existentes para conservar el foco entre turnos
+function actions(list){
+ let box=$('acts')
+ if(box.children.length!==list.length)box.replaceChildren(...list.map(()=>document.createElement('button')))
+ list.forEach((item,i)=>fill(box.children[i],...item))
 }
 function draw(msg){
  let [name,,,,,skill,bonus]=classes[s.k],[place,enemy,max,,col,hint]=levels[s.l],{d,armor}=intent(s)
  put('place',choosing?'Elegí tu clase':String(s.l+1).padStart(2,'0')+' / 10 · '+place)
  put('nameH',name);put('nameE',enemy);put('life',s.h+' / '+s.max);put('elife',s.e+' / '+max)
  $('hp').style.width=s.h/s.max*100+'%';$('enemyBar').style.width=s.e/max*100+'%'
+ meter('hpBar',name,s.h,s.max);meter('foeBar',enemy,s.e,max)
+ $('power').setAttribute('aria-label',s.f+' de 3');$('arena').setAttribute('aria-label',name+' frente a '+enemy)
  put('turn',choosing?'VS':'Turno '+(s.t+1));put('power','◆'.repeat(s.f)+'◇'.repeat(3-s.f))
  put('intent',choosing?'Arrastrá para girar la cámara':!s.e?'Victoria':!s.h?'Has caído':(d?(brutal(d)?'Golpe brutal':'Ataque')+' · '+d+' daño':'Reposo')+(armor?' · Armadura '+armor:''))
  put('log',choosing?skill+' · '+bonus:msg||hint)
  put('gear',choosing?'10 guardianes':'Frascos × '+s.p)
- $('acts').replaceChildren();$('acts').className=choosing?'pick':''
+ $('acts').className=choosing?'pick':'';$('acts').setAttribute('aria-label',choosing?'Clases':'Acciones')
  $('go').hidden=!choosing;$('quit').hidden=choosing;put('rule',choosing?'':hint+'  '+skill+' · '+bonus)
- if(choosing){classes.forEach(([n,h,a,b],i)=>button(n,h+' vida · '+a+' daño',()=>{s=start(i);rebuild();draw()},false).className=i===s.k?'sel':'');return}
- ;[['Corte',s.atk+' daño · +1 furia'],['Guardia','Bloquea '+guard(s,d)+' · +1 furia'],[skill,(s.ult+(s.k===2&&s.e<=max/2?14:0))+' daño · −2 furia',s.f<2],['Frasco ×'+s.p,'Cura 36 de vida',!s.p||s.h===s.max]].forEach(([a,b,z],i)=>button(a,b,()=>act(i),busy||!!z))
+ if(choosing){
+  actions(classes.map(([n,h,a],i)=>[n,h+' vida · '+a+' daño',()=>{s=start(i);rebuild();draw()}]))
+  ;[...$('acts').children].forEach((el,i)=>{el.className=i===s.k?'sel':'';el.setAttribute('aria-pressed',i===s.k)})
+  return
+ }
+ actions([['Corte',s.atk+' daño · +1 furia'],['Guardia','Bloquea '+guard(s,d)+' · +1 furia'],[skill,(s.ult+(s.k===2&&s.e<=max/2?14:0))+' daño · −2 furia',s.f<2],['Frasco ×'+s.p,'Cura 36 de vida',!s.p||s.h===s.max]].map(([a,b,z],i)=>[a,b,()=>act(i),busy||!!z]))
 }
-$('go').onclick=()=>{choosing=false;yaw=0;save();draw();tone(440)}
+$('go').onclick=()=>{choosing=false;yaw=0;save();draw();$('acts').children[0].focus();tone(440)}
 $('quit').onclick=()=>{if(!busy&&confirm('¿Abandonar esta partida y volver a elegir clase?')){$('quit').closest('details').open=false;reset()}}
 function act(i){
  if(busy||choosing)return
@@ -252,15 +273,20 @@ function act(i){
 }
 function end(){
  let m=$('modal'),win=s.h&&s.l===9
- m.innerHTML='<small>Nivel '+(s.l+1)+' / 10 · '+s.total+' turnos</small><h2>'+(!s.h?'La sal te reclama':win?'Rompiste el eclipse':'Guardián vencido')+'</h2><p>'+(!s.h?'Caíste ante '+levels[s.l][1]+'.':win?'La marea abandona la abadía. Sobreviviste con '+s.h+' de vida.':'Te quedan '+s.h+' de vida. Próxima parada · '+levels[s.l+1][0])+'</p>'
- if(!s.h||win)button('Nueva partida','Volver a elegir clase',()=>{m.close();reset()},false,'modal')
- else [['Filo de bronce','+2 corte, +4 especial, cura 18'],['Voto de hierro','+3 guardia, +7 vida máxima, cura 18'],['Manantial','Cura 42 y repone un frasco']].forEach(([a,b],i)=>button(a,b,()=>{advance(s,i);save();m.close();rebuild();draw()},false,'modal'))
- m.showModal()
+ m.innerHTML='<small>Nivel '+(s.l+1)+' / 10 · '+s.total+' turnos</small><h2 id=result>'+(!s.h?'La sal te reclama':win?'Rompiste el eclipse':'Guardián vencido')+'</h2><p>'+(!s.h?'Caíste ante '+levels[s.l][1]+'.':win?'La marea abandona la abadía. Sobreviviste con '+s.h+' de vida.':'Te quedan '+s.h+' de vida. Próxima parada · '+levels[s.l+1][0])+'</p>'
+ if(!s.h||win)button('Nueva partida','Volver a elegir clase',()=>{m.close();reset()},'modal')
+ else [['Filo de bronce','+2 corte, +4 especial, cura 18'],['Voto de hierro','+3 guardia, +7 vida máxima, cura 18'],['Manantial','Cura 42 y repone un frasco']].forEach(([a,b],i)=>button(a,b,()=>{advance(s,i);save();m.close();rebuild();draw()},'modal'))
+ m.showModal();opened=performance.now()
 }
 $('modal').oncancel=e=>e.preventDefault()
 // Si el navegador fuerza el cierre con Escape, la elección sigue pendiente
 $('modal').onclose=()=>{if(!choosing&&(!s.h||!s.e))$('modal').showModal()}
-document.onkeydown=e=>{if(!e.repeat&&!$('modal').open&&/^[1-5]$/.test(e.key))$('acts').children[e.key-1]?.click()}
+document.onkeydown=e=>{
+ if(e.repeat||e.ctrlKey||e.altKey||e.metaKey||!/^[1-5]$/.test(e.key))return
+ // La espera evita elegir recompensa con una tecla apretada durante el combate
+ if($('modal').open){if(performance.now()-opened>400)$('modal').querySelectorAll('button')[e.key-1]?.click()}
+ else $('acts').children[e.key-1]?.click()
+}
 let saved=load()
 if(saved){s=saved;choosing=false}
 rebuild();draw();requestAnimationFrame(frame)
