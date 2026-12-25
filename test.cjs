@@ -1,6 +1,6 @@
 const fs=require('fs'),assert=require('node:assert')
 const src=fs.readFileSync(__dirname+'/index.html','utf8').split('<script>')[1].split('const $=')[0]
-const {classes,skills,levels,fallen,start,foe,intent,guard,usable,power,play,advance,trail,options,fight,travel,places,affordable,choose,leave,loot,restore,heroes,bosses,SHEET,figure}=new Function(src+';return {classes,skills,levels,fallen,start,foe,intent,guard,usable,power,play,advance,trail,options,fight,travel,places,affordable,choose,leave,loot,restore,heroes,bosses,SHEET,figure}')()
+const {classes,skills,levels,fallen,start,foe,intent,guard,usable,power,play,advance,trail,options,fight,travel,places,affordable,choose,leave,loot,objects,SLOTS,slotOf,worn,gear,soak,wear,find,take,offers,GIFT,SCRAP,restore,heroes,bosses,SHEET,figure}=new Function(src+';return {classes,skills,levels,fallen,start,foe,intent,guard,usable,power,play,advance,trail,options,fight,travel,places,affordable,choose,leave,loot,objects,SLOTS,slotOf,worn,gear,soak,wear,find,take,offers,GIFT,SCRAP,restore,heroes,bosses,SHEET,figure}')()
 
 let failed=0
 function test(name,fn){
@@ -27,20 +27,21 @@ function best(s){
 
 // Partidas enteras: mapa, lugares, caídos y guardianes, con varias semillas
 for(let k=0;k<5;k++)test('Partida completa · '+classes[k][0],()=>{
- let won=0,visited=new Set()
+ let won=0,found=0,visited=new Set()
  for(let seed=1;seed<=6;seed++){
   let s=start(k,seed*7919),steps=0
   while(s.h&&!(s.l===9&&!s.z&&!s.m&&!s.e)){
    assert(++steps<2000,'la partida no termina');assert.deepEqual(restore(JSON.stringify(s)),s,'no se puede guardar')
-   if(s.m===1){let o=options(s);assert(o.length);assert(travel(s,o[steps%o.length]))}
-   else if(s.m===2){visited.add(places[s.v].id);if(!choose(s,steps%places[s.v].options.length))leave(s)}
+   if(s.n){found++;assert(take(s,steps%3>0))}
+   else if(s.m===1){let o=options(s);assert(o.length);assert(travel(s,o[steps%o.length]))}
+   else if(s.m===2){visited.add(places[s.v].id);if(!choose(s,steps%offers(s).length))leave(s)}
    else if(s.e)assert(play(s,best(s)))
    else if(s.z)assert(loot(s))
    else advance(s,s.h<s.max/2?2:s.l%2)
   }
   if(s.h)won++
  }
- assert(won>=5,'solo gana '+won+' de 6');assert(visited.size>=8,'visita pocos lugares')
+ assert(won>=5,'solo gana '+won+' de 6');assert(visited.size>=8,'visita pocos lugares');assert(found>30,'aparecen pocos objetos: '+found)
 })
 test('Derrota',()=>{
  let s=at(ERRANTE,1,{def:0})
@@ -67,12 +68,13 @@ test('Figuras · hay una por clase y por guardián, distintas y con pose de ataq
  }
  let marks=['rayo','hachazo','tajo','maza','velo','aguante','finta','egida','revancha','sello','tributo','veneno','plegaria']
  let sites=['pelea','duda','guardian',...places.map(p=>p.id)]
- for(let name of ['corte','guardia','frasco',...marks,...sites,...sites.map(n=>'escena-'+n),...classes.flatMap((_,i)=>['ult'+i,'ult'+i+'fondo']),'piedras','ojiva','eclipse']){
+ let relics=[...objects.map(o=>'obj-'+o.id),'sal','vendas','piedra','furia']
+ for(let name of ['corte','guardia','frasco',...marks,...relics,...relics.map(n=>'escena-'+n),...sites,...sites.map(n=>'escena-'+n),...classes.flatMap((_,i)=>['ult'+i,'ult'+i+'fondo']),'piedras','ojiva','eclipse']){
   let {log,ctx}=recorder();figure(name,ctx,0,'#89aabd')
   assert(log.length>3,name+': dibujo vacío');seen.add(log.join())
  }
  // Los cinco fondos de retrato son el mismo dibujo en otro color
- assert.equal(seen.size,42+marks.length+2*sites.length)
+ assert.equal(seen.size,42+marks.length+2*sites.length+2*relics.length)
 })
 
 // Acciones comunes
@@ -278,7 +280,9 @@ test('Lugares · lo que dice cada desenlace es lo que pasa',()=>{
  for(let place of places)for(let [,,outs] of place.options)for(let [,label,gain] of outs){
   let said={}
   for(let part of label.split(', ')){let m=part.match(/^([+−])(\d+) (.+)$/),c=part.match(/^cura (\d+)$/i);if(c)said.h=+c[1];else if(m)said[m[3]==='vida'?'h':keys[m[3]]]=(m[1]==='−'?-1:1)*m[2]}
-  let real={...gain};delete real.fight;if(real.max)delete real.h
+  let real={...gain};delete real.fight;delete real.item
+  if('item' in gain)assert.equal(label,gain.item<0?'Un objeto':'Un '+SLOTS[gain.item])
+  if(real.max)delete real.h
   assert.deepEqual(said,real,label);assert.equal(!!gain.fight,label==='Emboscada')
  }
 })
@@ -297,6 +301,78 @@ test('Caídos · menos vida que el guardián, sueltan sal y se vuelve al mapa',(
  assert(got.salt>=16&&got.salt<=28);assert.deepEqual([s.o,s.m,s.z,s.l],[got.salt,1,0,2]);assert(!loot(s))
 })
 
+// Objetos
+const num=id=>objects.findIndex(o=>o.id===id)+1
+const wearing=(s,...ids)=>{for(let id of ids)wear(s,num(id),1);return s}
+test('Objetos · cinco por espacio, con nombre, dibujo y efecto propios',()=>{
+ assert.equal(objects.length,15);assert.equal(new Set(objects.map(o=>o.name)).size,15)
+ for(let i=0;i<3;i++)assert.equal(objects.filter((_,n)=>slotOf(n+1)===i).length,5)
+ let words={atk:'golpe',ult:'especial',def:'guardia',max:'vida máxima'}
+ for(let {gain,note} of objects)for(let key in gain)assert(note.includes(words[key]?'+'+gain[key]+' '+words[key]:String(gain[key])),note)
+})
+test('Objetos · precio de venta y guardianes que los dejan',()=>{assert.equal(SCRAP,12);assert.deepEqual(GIFT,[0,3,6])})
+test('Objetos · equipar, cambiar y vender',()=>{
+ let s=start(ERRANTE);s.n=num('espada');assert(take(s,true));assert.deepEqual([s.atk,s.w,s.n,s.o],[16,num('espada'),0,0])
+ s.n=num('guadana');assert.equal(take(s,true).sold,num('espada'));assert.deepEqual([s.atk,s.ult,s.w,s.o],[14,38,num('guadana'),SCRAP])
+ s.n=num('daga');take(s,false);assert.deepEqual([s.w,s.o],[num('guadana'),2*SCRAP]);assert(!take(s,true))
+ // Sacarse el yelmo no deja más vida que el máximo
+ s.n=num('yelmo');take(s,true);assert.deepEqual([s.max,s.h],[114,114]);s.n=num('cota');take(s,true);assert.deepEqual([s.max,s.h,s.def],[100,100,25])
+})
+test('Objetos · con uno en la mano hay que decidir antes de seguir',()=>{
+ let s=start(ERRANTE);s.n=1;assert(!travel(s,0));assert(!play(at(ERRANTE,0,{n:1}),GOLPE));s=visit('mercader',{o:99,n:1});assert(!choose(s,0));leave(s);assert.equal(s.m,2)
+})
+test('Objetos · armas',()=>{
+ assert.equal(turn(wearing(at(ERRANTE,0,{h:50,t:2}),'daga'),GOLPE).cure,2);assert.equal(turn(wearing(at(ERRANTE,0,{h:50,t:2}),'daga'),DEFENSA).cure,0)
+ assert.equal(turn(wearing(at(ERRANTE,1),'maza'),GOLPE).hit,15)
+ let half=Math.floor(levels[3][2]/2)
+ assert.equal(turn(wearing(at(ERRANTE,3,{e:half}),'cuchilla'),GOLPE).hit,18);assert.equal(turn(wearing(at(ERRANTE,3,{e:half+1}),'cuchilla'),GOLPE).hit,13)
+ // El Tributo no pega, tampoco con la cuchilla
+ assert.equal(turn(wearing(at(VERDUGO,0,{e:9}),'cuchilla'),TECNICA).hit,0)
+})
+test('Objetos · armaduras',()=>{
+ assert.equal(turn(wearing(at(SOMBRA,0),'peto'),DEFENSA).back,2);assert.equal(turn(wearing(at(SOMBRA,0,{t:2}),'peto'),DEFENSA).back,0)
+ assert.equal(turn(wearing(at(ERRANTE,0),'capa'),GOLPE).loss,7);assert.equal(soak(wearing(at(ERRANTE,0),'capa'),0),0)
+ assert.equal(turn(wearing(at(ERRANTE,0,{t:1}),'escudo'),GOLPE).loss,17);assert.equal(turn(wearing(at(ERRANTE,0),'escudo'),GOLPE).loss,8)
+})
+test('Objetos · amuletos',()=>{
+ let s=wearing(at(ERRANTE,0),'brasa');fight(s,1);assert.equal(s.f,1);s.f=3;fight(s,0);assert.equal(s.f,3)
+ assert.equal(turn(wearing(at(ERRANTE,0,{h:20,t:2}),'caliz'),FRASCO).cure,48)
+ let r=turn(wearing(at(ERRANTE,0,{h:50,e:5}),'rosario'),GOLPE);assert.deepEqual([r.cure,r.s.h],[6,56])
+ s=wearing(at(ERRANTE,1,{e:0}),'moneda');advance(s,0);assert.equal(s.o,29)
+ r=turn(wearing(at(ERRANTE,0,{t:1,h:5}),'vela'),GOLPE);assert.deepEqual([r.saved,r.s.h,r.s.j],[true,20,0])
+ r.s.t=1;r.s.h=5;assert.equal(turn(r.s,GOLPE).s.h,0)
+ // La moneda también suma con los caídos y el rosario no revive
+ let coin=wearing(at(ERRANTE,2,{z:3,y:1,e:0,r:77}),'moneda'),bare=at(ERRANTE,2,{z:3,y:1,e:0,r:77});assert.equal(loot(coin).salt,loot(bare).salt+9)
+ assert.equal(turn(wearing(at(ERRANTE,0,{t:1,h:5}),'rosario'),GOLPE).s.h,0)
+})
+test('Objetos · no se repiten hasta verlos todos y nunca sale el que llevás',()=>{
+ let s=start(ERRANTE,77),seen=[]
+ for(let i=0;i<15;i++){find(s);seen.push(s.n);take(s,i%2)}
+ assert.equal(new Set(seen).size,15)
+ for(let i=0;i<200;i++){let before=worn(s);find(s);assert(objects[s.n-1]&&!before.includes(s.n));take(s,i%3)}
+ for(let i=0;i<60;i++){find(s,0);assert.equal(slotOf(s.n),0);take(s,true)}
+})
+test('Objetos · los dejan algunos guardianes y cerca del 30% de los caídos',()=>{
+ for(let l=0;l<9;l++){let s=at(ERRANTE,l,{e:0});advance(s,0);assert.equal(!!s.n,GIFT.includes(l));assert.deepEqual(restore(JSON.stringify(s)),s)}
+ let n=0;for(let r=1;r<=2000;r++)if(loot(at(ERRANTE,2,{z:3,y:1,e:0,r:r*1073741})).found)n++
+ assert(Math.abs(n/2000-.3)<.04,n/2000)
+})
+test('Objetos · el mercader trae dos distintos y cada uno se compra una vez',()=>{
+ let shops=0
+ for(let g=1;g<400;g++){
+  let s={...start(0,g*715827),l:3,o:200},c=trail(s).rows[0].indexOf('mercader');if(c<0)continue
+  travel(s,c);shops++;let list=offers(s);assert.equal(list.length,4);assert.notEqual(list[2][0],list[3][0])
+  let [name,{o:price}]=list[g%2+2];assert(choose(s,g%2+2));assert.equal(objects[s.n-1].name,name);assert.equal(s.o,200-price);assert.equal(s.m,2);assert(s.x>>s.n&1)
+  assert(!choose(s,0));take(s,true);assert(!offers(s).some(o=>o[0]===name));assert.equal(offers(s).length,3);assert.deepEqual(restore(JSON.stringify(s)),s)
+ }
+ assert(shops>50)
+ // Con uno solo sin ver igual trae dos
+ for(let g=1,n=0;n<20;g++){
+  let s={...start(0,g*715827),l:3,x:65534&~(1<<7)},c=trail(s).rows[0].indexOf('mercader');if(c<0)continue
+  n++;travel(s,c);let two=[s.q>>4,s.q&15];assert(two.includes(7)&&two.every(n=>n)&&two[0]!==two[1])
+ }
+})
+
 // Guardado
 test('Guardado · conserva una partida a mitad de camino',()=>{
  let s=at(SOMBRA,0,{e:0,h:40});advance(s,1);travel(s,0)
@@ -304,7 +380,7 @@ test('Guardado · conserva una partida a mitad de camino',()=>{
 })
 test('Guardado · descarta datos rotos',()=>{
  for(let text of [null,'','{','null','[]','7'])assert.equal(restore(text),null)
- for(let bad of [{k:9},{l:10},{l:-1},{h:101},{h:-1},{h:'50'},{e:50},{f:4},{p:null},{atk:1.5},{max:0,h:0},{m:3},{z:6},{y:3},{c:3},{v:99},{g:0},{r:0},{r:2147483647},{o:-1}])
+ for(let bad of [{k:9},{l:10},{l:-1},{h:101},{h:-1},{h:'50'},{e:50},{f:4},{p:null},{atk:1.5},{max:0,h:0},{m:3},{z:6},{y:3},{c:3},{v:99},{g:0},{r:0},{r:2147483647},{o:-1},{w:6},{b:1},{j:16},{n:16},{m:0,n:1},{q:999},{x:-1},{x:65536},{w:1,atk:2}])
   assert.equal(restore(JSON.stringify({...start(0),...bad})),null,JSON.stringify(bad))
 })
 
@@ -313,6 +389,11 @@ test('Guardado · una partida anterior al mapa sigue en su pelea',()=>{
  for(let key in old)assert.equal(s[key],old[key],key)
  assert.deepEqual([s.m,s.z],[0,0]);assert(play(s,GOLPE))
  s.e=0;advance(s,0);assert.equal(s.m,1);assert(travel(s,0));assert.deepEqual(restore(JSON.stringify(s)),s)
+})
+
+test('Guardado · una partida anterior a los objetos empieza sin ninguno',()=>{
+ let old={...start(2,9),l:3,m:1};for(let key of ['w','b','j','n','x','q'])delete old[key]
+ let s=restore(JSON.stringify(old));assert(s);assert.deepEqual(worn(s),[0,0,0]);assert.equal(s.l,3);assert(travel(s,0))
 })
 
 if(failed){console.error(failed+' pruebas fallaron');process.exitCode=1}

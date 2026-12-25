@@ -12,13 +12,15 @@ También podés descargar index.html y abrirlo sin conexión. Elegí una clase y
 
 | Parada | Probabilidad base | Qué hay |
 | --- | --- | --- |
-| Pelea | 30% | Un peregrino caído; suelta sal y, a veces, un frasco |
+| Pelea | 30% | Un peregrino caído; suelta sal y, a veces, un frasco o un objeto |
 | Evento | 30% | Uno de siete lugares; 1 de cada 5 veces es una emboscada |
 | Hoguera | 13% | Curarse o afilar el arma |
-| Mercader | 15% | Se paga con sal; como mucho uno por tramo |
-| Cofre | 12% | Forzarlo o abrirlo despacio |
+| Mercader | 15% | Se paga con sal; como mucho uno por tramo; trae dos objetos |
+| Cofre | 12% | Sal o un objeto, con riesgo |
 
 En el primer tramo no hay hogueras ni mercaderes. Cada opción muestra sus probabilidades antes de elegir, y fuera de combate la vida nunca baja de 1.
+
+**Objetos.** Hay quince, cinco por espacio: arma, armadura y amuleto. Salen de cofres, caídos, eventos, el mercader y tres de los guardianes. Se lleva uno de cada tipo; al cambiarlo, el anterior se vende. Tocá sus dibujos en la parte de abajo para ver qué hace cada uno.
 
 Los personajes, emblemas y escenarios son dibujos hechos por código. `tinta()` les da el acabado: pocos tonos planos, borde tembloroso y sombras que se funden con el fondo negro. No requiere dependencias externas para jugar.
 
@@ -28,6 +30,6 @@ Se puede jugar entero con teclado y lector de pantalla. Si el sistema tiene acti
 
 Cada personaje es una función de `FIG` en index.html, dibujada en una caja de 700 × 900 y mirando a la derecha. `POSE` vale 1 cuando ataca. Los modelos 3D anteriores, con su archivo de Blender, están en el historial, en el commit `2506afb`.
 
-El camino, los eventos y sus probabilidades están en `kinds`, `AMBUSH` y `places`; las habilidades, en `skills` y `play()`. El azar sale de una semilla guardada con la partida, así que recargar no cambia un resultado.
+El camino, los eventos y sus probabilidades están en `kinds`, `AMBUSH` y `places`; las habilidades, en `skills` y `play()`; los objetos, en `objects`, con su dibujo en `RELICS` (`obj-` más su id). El azar sale de una semilla guardada con la partida, así que recargar no cambia un resultado.
 
-Para comprobar las rutas de victoria y derrota, las habilidades de clases y guardianes, el mapa, las probabilidades de cada evento, las recompensas y el guardado en una instalación de Node.js, ejecutá `node test.cjs`. GitHub también las corre solo con cada cambio.
+Para comprobar las rutas de victoria y derrota, las habilidades de clases y guardianes, el mapa, las probabilidades de cada evento, los objetos, las recompensas y el guardado en una instalación de Node.js, ejecutá `node test.cjs`. GitHub también las corre solo con cada cambio.
