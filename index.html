@@ -18,6 +18,19 @@ dialog{color:inherit;background:#10141bf7;border:1px solid #aa8a59;text-align:ce
 #rule{text-align:center;font:13px/1.4 Arial;color:#ccb890;margin-top:10px}
 #quit{width:100%;margin-top:12px}#quit[hidden]{display:none}#intent{bottom:2%}details{z-index:5}
 @media(max-width:720px){#field{aspect-ratio:1.39}#acts.pick{grid-template-columns:repeat(6,1fr);gap:5px}#acts.pick button{grid-column:span 2;font-size:15px;padding:3px}#acts.pick button:nth-child(n+4){grid-column:span 3}#acts.pick sub{font-size:11px}#intent{font-size:11px}#log{min-height:43px}}
+/* Celular apaisado: escena a la izquierda, controles a la derecha */
+@media(orientation:landscape) and (max-height:500px){
+main{width:100%;height:100svh;min-height:300px;padding:6px 12px;display:grid;grid-template:auto auto minmax(0,1fr) auto auto auto auto/minmax(0,1.25fr) minmax(0,1fr);column-gap:12px}
+header,#stats{grid-column:1/-1}
+header{padding:0 0 4px;flex-wrap:nowrap}h1{font-size:14px;letter-spacing:2px}#place{order:0;width:auto;margin:0}#sound{padding:4px 8px}
+#stats{padding:5px 0 7px;grid-template-columns:1fr 14% 1fr}#stats .line,#stats section:last-child .line{flex-direction:row;align-items:center}strong{font-size:15px}.bar{height:6px;margin-top:3px}
+#field{grid-column:1;grid-row:3/-1;aspect-ratio:auto;min-height:0}#arena{position:absolute;inset:0}
+#log,#acts,#go,#rule,footer{grid-column:2}
+#log{min-height:0;font-size:13px}#acts,#acts.pick{gap:6px}#acts{grid-template-columns:1fr 1fr}#acts button{min-height:52px;padding:4px;font-size:16px}#acts.pick{grid-template-columns:repeat(6,1fr)}#acts.pick button{grid-column:span 2;font-size:14px;padding:3px}#acts.pick button:nth-child(n+4){grid-column:span 3}sub,#acts.pick sub{font-size:11px;margin-top:3px}
+#go{margin-top:6px;padding:8px;font-size:16px}#rule{font-size:12px;margin-top:6px}footer{margin-top:6px;flex-wrap:nowrap;gap:4px;font-size:10px;letter-spacing:0}footer>span,summary{white-space:nowrap}#power{font-size:14px}
+details div{max-height:calc(100svh - 50px);overflow:auto;padding:12px;font-size:13px}
+dialog{width:min(560px,94vw);padding:12px 20px}dialog h2{font-size:22px;margin:4px 0}dialog p{margin:4px 0}dialog button{padding:8px;margin:3px 0}
+}
 @media(prefers-reduced-motion:reduce){.bar i{transition:none}}
 </style>
 <main><header><h1><span aria-hidden=true>✧</span> Vigilia de sal</h1><small id=place></small><button id=sound>Sonido · No</button></header>
